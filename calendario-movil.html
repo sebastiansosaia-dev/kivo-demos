@@ -1,0 +1,3227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIVO Calendar — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+  <style>
+    /* ─── CSS Variables ─── */
+    :root {
+      --brand: #F97316;
+      --brand-hover: #EA6C0A;
+      --brand-light: #FFF7ED;
+      --confirmed: #22C55E;
+      --confirmed-light: #F0FDF4;
+      --pending: #F97316;
+      --pending-light: #FFF7ED;
+      --cancelled: #EF4444;
+      --cancelled-light: #FEF2F2;
+      --bg-page: #F3F4F6;
+      --bg-surface: #FFFFFF;
+      --border: #E5E7EB;
+      --text-primary: #111827;
+      --text-muted: #6B7280;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --navbar-height: 52px;
+    }
+
+    /* ─── Reset ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+    * {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      image-rendering: crisp-edges;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+    button { background: none; border: none; cursor: pointer; font-family: inherit; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; -webkit-font-smoothing: antialiased; }
+
+    /* ─── Scale Wrapper (mobile-only proportional shrink) ─── */
+    .scale-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-page);
+    }
+    .scale-frame {
+      width: 480px;
+      transform-origin: center center;
+      flex-shrink: 0;
+      background-color: var(--bg-page);
+    }
+
+    /* ─── Layout ─── */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-page);
+    }
+
+    /* ─── Navbar ─── */
+    .top-navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 9px;
+      flex-shrink: 0;
+      z-index: 1000;
+    }
+    .navbar-left { display: flex; align-items: center; flex: 1; }
+    .navbar-logo-container {
+      display: flex; align-items: center; gap: 6px;
+      height: 100%; padding: 0 6px 0 8px; margin-left: -4px;
+    }
+    .navbar-logo-img {
+      height: 12px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .navbar-logo-text {
+      font-weight: 800; font-size: 9px; letter-spacing: -0.5px; color: var(--text-primary);
+      display: flex; align-items: center;
+    }
+    .navbar-logo-text span { color: var(--brand); }
+    .navbar-center { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; padding: 5px; color: var(--text-muted);
+      border-radius: 6px; cursor: default; transition: all 0.15s ease;
+      background: none; border: none;
+      pointer-events: none;
+    }
+    .nav-item:hover { background-color: transparent; color: var(--text-muted); }
+    .nav-item.active { background-color: var(--brand-light); color: var(--brand); }
+    .nav-icon { width: 13px; height: 13px; }
+    .nav-icon-wrapper { position: relative; display: flex; align-items: center; justify-content: center; }
+    .nav-badge {
+      position: absolute; top: -4px; right: -6px;
+      background-color: var(--pending); color: #FFF;
+      font-size: 6px; font-weight: 700; height: 10px; min-width: 10px;
+      border-radius: 5px; display: flex; align-items: center; justify-content: center;
+      padding: 0 1px; border: 1px solid var(--bg-surface);
+    }
+    .navbar-right {
+      display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: 1;
+    }
+    .user-profile-display {
+      display: flex; align-items: center; gap: 4px; padding: 1px;
+      border-radius: 6px; cursor: default; transition: all 0.15s ease;
+      pointer-events: none;
+    }
+    .user-profile-display:hover { background-color: transparent; }
+    .user-avatar {
+      width: 18px; height: 18px; border-radius: 50%;
+      background-color: var(--brand); color: #FFF;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 7px;
+    }
+    .user-info { display: flex; flex-direction: column; justify-content: center; }
+    .user-name { font-size: 6px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+    .user-email { font-size: 5px; color: var(--text-muted); line-height: 1; }
+    .dropdown-chevron { color: var(--text-muted); width: 10px; height: 10px; }
+
+    /* ─── Main area ─── */
+    .main-area {
+      flex-grow: 1; display: flex; flex-direction: column;
+      overflow: hidden; position: relative; background-color: #FFFFFF;
+    }
+    .content { flex-grow: 1; overflow: hidden; position: relative; height: 100%; }
+
+    /* ─── Page visibility ─── */
+    .page { display: none; }
+    .page.active { display: flex; height: 100%; }
+
+    /* ─── Dashboard page ─── */
+    .dashboard-page {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: row;
+      padding: 8px; gap: 6px; overflow: hidden;
+    }
+
+    /* ─── Sidebar ─── */
+    .upcoming-events-sidebar {
+      width: 130px; display: flex; flex-direction: column;
+      gap: 6px; flex-shrink: 0; overflow: hidden; padding-bottom: 6px;
+    }
+
+    /* ─── Mini Calendar ─── */
+    .mini-calendar {
+      background: var(--bg-surface); border-radius: 8px;
+      padding: 7px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mini-calendar-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 4px; font-weight: 600; font-size: 8px; color: var(--text-primary);
+    }
+    .mini-calendar-header button {
+      display: flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: 3px;
+      transition: background-color 0.2s; color: var(--text-muted);
+      pointer-events: none;
+    }
+    .mini-calendar-header button:hover { background-color: transparent; color: var(--text-muted); }
+    .mini-calendar-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      text-align: center; font-size: 6px; font-weight: 500;
+      color: var(--text-muted); margin-bottom: 2px;
+    }
+    .mini-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+    .mini-calendar-cell {
+      height: 16px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 7px; border-radius: 3px; cursor: default;
+      transition: all 0.2s; position: relative; line-height: 1;
+      pointer-events: none;
+    }
+    .mini-calendar-cell:hover:not(.empty) { background-color: transparent; }
+    .mini-calendar-cell.today { border: 1px solid var(--brand); color: var(--brand); font-weight: 600; }
+    .mini-calendar-cell.selected { background-color: var(--brand) !important; color: #FFF !important; font-weight: 600; }
+    .mini-calendar-cell.selected .dot { background-color: #FFF !important; }
+    .day-number { line-height: 1; }
+    .activity-dots { display: flex; gap: 1px; margin-top: 1px; }
+    .activity-dots .dot { width: 2.5px; height: 2.5px; border-radius: 50%; background-color: var(--brand); }
+
+    /* ─── Upcoming section ─── */
+    .upcoming-section { display: flex; flex-direction: column; gap: 5px; overflow: hidden; flex: 1; }
+    .upcoming-title {
+      font-size: 8px; font-weight: 600; color: var(--text-primary);
+      margin: 0; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .upcoming-list { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+    .upcoming-card {
+      background-color: var(--bg-surface); border-radius: 7px; padding: 6px 8px;
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 3px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); position: relative; overflow: hidden;
+      cursor: default; flex-shrink: 0;
+      pointer-events: none;
+    }
+    .upcoming-card:hover { transform: none; border-color: var(--border); box-shadow: none; }
+    .upcoming-card:active { transform: scale(1); }
+    .upcoming-header { display: flex; align-items: flex-start; gap: 8px; }
+    .status-indicator {
+      width: 7px; height: 7px; border-radius: 50%; background-color: var(--confirmed);
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .status-indicator.pendiente { background-color: var(--pending); }
+    .upcoming-info { flex-grow: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .upcoming-client { font-weight: 600; font-size: 7px; margin: 0; color: var(--text-primary); line-height: 1.2; }
+    .upcoming-reason {
+      font-size: 6px; color: var(--text-muted); margin: 0; line-height: 1.3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .upcoming-chevron { color: var(--text-muted); opacity: 0; transform: translateX(-4px); transition: all 0.2s ease; flex-shrink: 0; }
+    .upcoming-card:hover .upcoming-chevron { opacity: 1; transform: translateX(0); }
+    .upcoming-footer { display: flex; align-items: center; gap: 3px; color: var(--text-muted); }
+    .upcoming-time { font-size: 6px; font-weight: 500; }
+
+    /* ─── Calendar container ─── */
+    .calendar-container {
+      flex-grow: 1; background-color: var(--bg-surface); border-radius: 8px;
+      padding: 9px; box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+      height: 100%; min-width: 0; display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ─── FullCalendar overrides ─── */
+    .fc { font-family: 'Inter', sans-serif !important; color: var(--text-primary); height: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .fc .fc-header-toolbar {
+      display: flex !important; align-items: center !important;
+      justify-content: space-between !important; gap: 8px !important;
+      flex-wrap: nowrap !important; margin-bottom: 10px !important;
+      position: relative !important; width: 100% !important; box-sizing: border-box !important;
+    }
+    .fc .fc-toolbar-chunk { display: flex !important; align-items: center !important; }
+    .fc .fc-toolbar-chunk:nth-child(1) { gap: 5px !important; }
+    .fc .fc-toolbar-chunk:nth-child(2) {
+      position: absolute !important; left: 50% !important; transform: translateX(-50%) !important;
+      display: flex; justify-content: center; align-items: center;
+      width: max-content; pointer-events: none;
+    }
+    .fc-toolbar-title {
+      font-weight: 700 !important; font-size: 8px !important; color: var(--text-primary);
+      white-space: nowrap !important; text-align: center !important; width: 100% !important;
+    }
+    .fc-header-toolbar .fc-button-group {
+      display: flex !important; gap: 1px !important; flex-wrap: nowrap !important;
+      background: var(--bg-page); padding: 1px; border-radius: var(--radius-sm);
+    }
+    .fc-header-toolbar .fc-button-group > .fc-button {
+      border-radius: var(--radius-sm) !important; border: none !important;
+      padding: 1px 4px !important; font-size: 7px !important; line-height: 1.2 !important;
+      background: transparent !important; color: var(--text-muted) !important; box-shadow: none !important;
+    }
+    .fc-header-toolbar .fc-button-group > .fc-button.fc-button-active {
+      background: var(--bg-surface) !important; color: var(--text-primary) !important;
+      box-shadow: var(--shadow-sm) !important;
+    }
+    .fc-header-toolbar .fc-button-group > .fc-button:hover:not(.fc-button-active) {
+      color: var(--text-primary) !important;
+    }
+    .fc-button-primary {
+      background-color: var(--brand) !important; border-color: var(--brand) !important;
+      text-transform: capitalize; border-radius: var(--radius-sm) !important; font-weight: 500 !important;
+      font-size: 7px !important; padding: 1px 5px !important;
+    }
+    .fc-button-primary:not(:disabled):hover {
+      background-color: var(--brand-hover) !important; border-color: var(--brand-hover) !important;
+    }
+    .fc .fc-timegrid-slot { height: 39px !important; cursor: default; pointer-events: none; }
+    .fc-v-event {
+      border-radius: 7px !important; cursor: default; transition: all 0.2s ease !important;
+      border: none !important; box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+      pointer-events: none;
+    }
+    .fc-v-event:hover { transform: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important; }
+    .fc-daygrid-event, .fc-timegrid-event { cursor: default !important; pointer-events: none; }
+
+    .calendar-event-confirmada { background-color: #F1FBF4 !important; }
+    .calendar-event-confirmada .fc-event-main { color: #2E7D32 !important; }
+    .calendar-event-pendiente { background-color: #FFF9F0 !important; }
+    .calendar-event-pendiente .fc-event-main { color: #EF6C00 !important; }
+
+    .fc-event-custom-content {
+      display: flex; flex-direction: column; padding: 2px 3px;
+      width: 100%; height: 100%; overflow: hidden;
+    }
+    .fc-event-time-row {
+      display: flex; align-items: center; font-size: 6px; opacity: 0.7; margin-bottom: 1px;
+    }
+    .fc-event-title-custom {
+      font-size: 7px !important; font-weight: 700 !important; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fc-event-motivo {
+      font-size: 6px; opacity: 0.8; margin-top: 1px; line-height: 1.2;
+      overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid {
+      border-color: var(--border) !important;
+    }
+    .fc .fc-timegrid-col, .fc .fc-daygrid-day { background-color: #FFFFFF !important; }
+    .fc .fc-timegrid-col.fc-day-today, .fc .fc-daygrid-day.fc-day-today {
+      background-color: rgba(249, 115, 22, 0.03) !important;
+    }
+    .fc .fc-timegrid-col.fc-day-sat, .fc .fc-daygrid-day.fc-day-sat,
+    .fc .fc-timegrid-col.fc-day-sun, .fc .fc-daygrid-day.fc-day-sun {
+      background-color: #F9FAFB !important;
+    }
+    .fc .fc-col-header-cell-cushion { font-size: 7px !important; font-weight: 600 !important; padding: 2px 1px !important; }
+    .fc .fc-timegrid-slot-label-cushion { font-size: 7px; color: var(--text-muted); }
+    .fc .fc-timegrid-now-indicator-line {
+      display: none !important;
+    }
+    .fc .fc-timegrid-now-indicator-arrow {
+      display: none !important;
+    }
+
+    .fc-scroller,
+    .fc-scroller-harness,
+    .fc-scroller-liquid,
+    .fc-scroller-liquid-absolute {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      overflow: hidden !important;
+    }
+    .fc-scroller::-webkit-scrollbar,
+    .fc-scroller-harness::-webkit-scrollbar { width: 0 !important; height: 0 !important; background: transparent !important; }
+
+    /* Force grid to fill full width — prevents the days from
+       occupying only a fraction of the available calendar width */
+    .fc .fc-scrollgrid { width: 100% !important; table-layout: fixed !important; }
+    .fc .fc-scrollgrid-section > td { width: 100% !important; }
+    .fc .fc-timegrid-body { width: 100% !important; }
+    .fc .fc-timegrid-cols { width: 100% !important; }
+    .fc table { width: 100% !important; }
+
+    /* ─── Pendientes page ─── */
+    .pendientes-page {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      padding: 8px; gap: 8px; overflow-y: auto;
+    }
+
+    .pendientes-header {
+      display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;
+    }
+
+    .pendientes-title {
+      font-size: 13px; font-weight: 800; color: var(--text-primary);
+    }
+
+    .pendientes-subtitle {
+      display: none;
+    }
+
+    .pendientes-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 5px; overflow-y: auto; max-height: 100%;
+    }
+
+    .pending-card {
+      background-color: var(--bg-surface);
+      border-radius: 6px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+      height: fit-content;
+      pointer-events: none;
+    }
+
+    .pending-card:hover {
+      transform: none;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+
+    .pending-card:active {
+      transform: scale(1);
+    }
+
+    .pending-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .pending-card-title {
+      font-size: 8px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .pending-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--pending-light);
+      color: var(--pending);
+      font-size: 5px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .pending-status-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background-color: var(--pending);
+    }
+
+    .pending-card-details {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pending-detail-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 6px;
+      color: var(--text-muted);
+    }
+
+    .pending-detail-icon {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .pending-detail-text {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex-grow: 1;
+      line-height: 1;
+    }
+
+    .pending-detail-label {
+      font-size: 4px;
+      color: var(--text-muted);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .pending-detail-value {
+      font-size: 6px;
+      color: var(--text-primary);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .pending-card-footer {
+      display: flex;
+      gap: 2px;
+      padding-top: 2px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pending-btn {
+      flex: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-size: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .pending-btn-accept {
+      background: var(--brand);
+      color: #FFF;
+    }
+
+    .pending-btn-accept:hover {
+      background: var(--brand-hover);
+    }
+
+    .pending-btn-deny {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .pending-btn-deny:hover {
+      background: var(--bg-page);
+    }
+
+    /* ─── Modal overlay ─── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.35); z-index: 2000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--bg-surface); border-radius: 15px;
+      padding: 18px; width: 270px; max-width: 94vw;
+      box-shadow: var(--shadow-md); position: relative;
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn { from { opacity:0; transform: scale(0.95) translateY(8px); } to { opacity:1; transform: none; } }
+    .modal-close {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--bg-page); border: none; border-radius: 50%;
+      width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-muted); transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-status-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--confirmed-light); color: var(--confirmed);
+      font-size: 8px; font-weight: 600; padding: 2px 7px; border-radius: 16px; margin-bottom: 9px;
+    }
+    .modal-status-pill.pendiente { background: var(--pending-light); color: var(--pending); }
+    .modal-client-name { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .modal-detail-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; color: var(--text-muted); font-size: 9px; }
+    .modal-detail-row svg { flex-shrink: 0; }
+    .modal-detail-row strong { color: var(--text-primary); }
+    .modal-actions { display: flex; gap: 6px; margin-top: 13px; }
+    .modal-btn {
+      flex: 1; padding: 8px; border-radius: 6px; font-size: 10px;
+      font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+    }
+    .modal-btn.accept { background: var(--confirmed); color: #FFF; }
+    .modal-btn.accept:hover { background: #16a34a; }
+    .modal-btn.deny { background: var(--cancelled-light, #FEF2F2); color: var(--cancelled); }
+    .modal-btn.deny:hover { background: #fecaca; }
+
+    /* ─── Entrance animations ─── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-22px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fadeSlideLeft {
+      from { opacity: 0; transform: translateX(-28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeSlideRight {
+      from { opacity: 0; transform: translateX(28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.6); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .top-navbar {
+      animation: fadeSlideDown 0.35s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .upcoming-events-sidebar {
+      animation: fadeSlideLeft 0.38s 0.06s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .calendar-container {
+      animation: fadeSlideRight 0.38s 0.06s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .mini-calendar {
+      animation: fadeUp 0.32s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .upcoming-card {
+      animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .upcoming-card:nth-child(1) { animation-delay: 0.14s; }
+    .upcoming-card:nth-child(2) { animation-delay: 0.20s; }
+    .upcoming-card:nth-child(3) { animation-delay: 0.26s; }
+    .upcoming-card:nth-child(4) { animation-delay: 0.32s; }
+    .upcoming-card:nth-child(5) { animation-delay: 0.38s; }
+    .chatbot-btn {
+      animation: popIn 0.4s 0.42s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    .pendientes-header { animation: fadeUp 0.35s 0.08s cubic-bezier(0.22,1,0.36,1) both; }
+    .pending-card { animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+    .pending-card:nth-child(1) { animation-delay: 0.12s; }
+    .pending-card:nth-child(2) { animation-delay: 0.18s; }
+    .pending-card:nth-child(3) { animation-delay: 0.24s; }
+    .pending-card:nth-child(4) { animation-delay: 0.30s; }
+    .pending-card:nth-child(5) { animation-delay: 0.36s; }
+    .pending-card:nth-child(6) { animation-delay: 0.42s; }
+    .pending-card:nth-child(7) { animation-delay: 0.48s; }
+    .pending-card:nth-child(8) { animation-delay: 0.54s; }
+
+    /* ─── Analytics page ─── */
+    .analytics-page {
+      width: 100%; height: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+      overflow-y: auto;
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .analytics-header {
+      margin-bottom: 9px;
+      animation: fadeUp 0.35s 0.08s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .analytics-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .analytics-header p {
+      font-family: 'Inter', sans-serif;
+      font-size: 8px;
+      color: var(--text-muted);
+      margin: 3px 0 0 0;
+    }
+
+    /* Summary Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .metric-card {
+      background: #FFFFFF;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      box-shadow: none !important;
+      border: 1px solid var(--border);
+      cursor: default;
+      transition: all 0.15s ease;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1) both;
+      pointer-events: none;
+    }
+
+    .metric-card:nth-child(1) { animation-delay: 0.12s; }
+    .metric-card:nth-child(2) { animation-delay: 0.18s; }
+    .metric-card:nth-child(3) { animation-delay: 0.24s; }
+    .metric-card:nth-child(4) { animation-delay: 0.30s; }
+
+    .metric-card:hover {
+      transform: none;
+      box-shadow: none !important;
+    }
+
+    .metric-card:active {
+      transform: scale(1);
+    }
+
+    /* Variantes de color por tipo */
+    .metric-card--total .metric-bg-icon {
+      color: #6366F1;
+    }
+    .metric-card--total .metric-value {
+      color: #6366F1;
+    }
+
+    .metric-card--confirmed .metric-bg-icon {
+      color: #10B981;
+    }
+    .metric-card--confirmed .metric-value {
+      color: #10B981;
+    }
+
+    .metric-card--pending .metric-bg-icon {
+      color: #F97316;
+    }
+    .metric-card--pending .metric-value {
+      color: #F97316;
+    }
+
+    .metric-card--cancelled .metric-bg-icon {
+      color: #EF4444;
+    }
+    .metric-card--cancelled .metric-value {
+      color: #EF4444;
+    }
+
+    /* Icono decorativo de fondo */
+    .metric-bg-icon {
+      position: absolute;
+      right: -6px;
+      bottom: -6px;
+      width: 44px;
+      height: 44px;
+      opacity: 0.07;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .metric-content {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .metric-value {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .metric-label {
+      font-size: 5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Chart cards shared */
+    .analytics-card {
+      background: #FFFFFF;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 9px;
+      box-shadow: none;
+      margin-bottom: 7px;
+      animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .area-card { animation-delay: 0.36s; }
+
+    .card-title {
+      font-size: 8px;
+      font-weight: 600;
+      color: #111;
+      text-transform: uppercase;
+      margin-top: 0;
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+    }
+
+    .chart-empty {
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9CA3AF;
+      font-size: 14px;
+      font-weight: 500;
+      background: #FAFAFA;
+      border: 1px solid #F0F0F0;
+      border-radius: 6px;
+    }
+
+    .chart-empty--donut {
+      height: 150px;
+      width: 150px;
+      background: transparent;
+      border: none;
+    }
+
+    /* Recharts shells */
+    .recharts-shell {
+      width: 100%;
+      min-width: 0;
+      background: #FAFAFA;
+      border: 1px solid #F0F0F0;
+      border-radius: 4px;
+      padding: 4px 4px 0 4px;
+      box-sizing: border-box;
+    }
+
+    .recharts-shell--area {
+      height: 70px;
+      min-height: 70px;
+      padding: 0;
+    }
+
+    .recharts-shell--bar {
+      height: 75px;
+      min-height: 75px;
+      padding: 4px 4px 0 4px;
+      flex: 1;
+    }
+
+    /* Split layout */
+    .charts-split {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .donut-card { animation-delay: 0.42s; }
+    .bar-card { animation-delay: 0.48s; display: flex; flex-direction: column; }
+
+    /* Donut Chart */
+    .donut-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 100%;
+      padding-bottom: 4px;
+    }
+
+    .donut-chart-container {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-center-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-center-value {
+      font-weight: 700;
+      font-size: 11px;
+      color: #111;
+      line-height: 1;
+    }
+
+    .donut-center-label {
+      font-size: 6px;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      margin-top: 1px;
+      letter-spacing: 0.2px;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      font-size: 7px;
+      gap: 3px;
+      font-weight: 500;
+      color: #111;
+    }
+
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-count {
+      font-weight: 600;
+      color: #9CA3AF;
+    }
+
+    /* Month comparison header */
+    .comparison-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+
+    .comparison-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .delta-pill {
+      font-size: 8px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: #6B7280;
+    }
+
+    .delta-pill--up {
+      background: #DCFCE7;
+      color: #166534;
+    }
+
+    .delta-pill--down {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .comparison-legend {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 8px;
+      font-weight: 500;
+      color: #6B7280;
+    }
+
+    .legend-square {
+      width: 8px;
+      height: 8px;
+      border-radius: 1px;
+      display: inline-block;
+    }
+
+    /* Chart tooltip (shared) */
+    .chart-tooltip {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      padding: 7px 9px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      min-width: 90px;
+    }
+
+    .chart-tooltip__label {
+      font-size: 8px;
+      font-weight: 600;
+      color: #6B7280;
+      margin: 0 0 4px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .chart-tooltip__value {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 9px;
+      margin: 1px 0;
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .chart-tooltip__name {
+      color: #6B7280;
+      font-weight: 500;
+    }
+
+    .chart-tooltip__amount {
+      font-weight: 700;
+    }
+
+    /* Bottom Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-bottom: 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .chart-card {
+      background: #FFFFFF;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 8px;
+      box-shadow: none;
+      transition: all 0.15s ease;
+      animation: fadeUp 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .chart-card:nth-child(1) { animation-delay: 0.54s; }
+    .chart-card:nth-child(2) { animation-delay: 0.60s; }
+
+    .chart-card:hover {
+      border-color: #D4D4D4;
+    }
+
+    .chart-card h3 {
+      font-size: 8px;
+      font-weight: 600;
+      color: #111;
+      text-transform: uppercase;
+      margin-top: 0;
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Top Clients & Time Slots Lists */
+    .client-list,
+    .timeslot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 60px;
+      overflow-y: auto;
+    }
+
+    .client-row,
+    .timeslot-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 7px;
+    }
+
+    .client-rank {
+      font-size: 6px;
+      color: var(--text-muted);
+      width: 10px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .client-name-text,
+    .timeslot-label {
+      font-size: 7px;
+      font-weight: 500;
+      color: var(--text-primary);
+      width: 55px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeslot-label {
+      text-align: right;
+    }
+
+    .client-bar-wrapper,
+    .timeslot-bar-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .client-bar-bg,
+    .timeslot-bar-bg {
+      width: 100%;
+      height: 4px;
+      background-color: #F3F4F6;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .client-bar-fill,
+    .timeslot-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-color: var(--brand);
+      border-radius: 2px;
+      transition: width 0.5s ease;
+    }
+
+    .client-count,
+    .timeslot-count {
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--text-primary);
+      width: 16px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ─── Notas del Equipo / Team Chat ─── */
+    .notas-page {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      padding: 10px 10px 0 10px; gap: 6px;
+      box-sizing: border-box; overflow: hidden;
+    }
+
+    .notas-header {
+      flex-shrink: 0;
+    }
+
+    .notas-header h2 {
+      font-size: 14px; font-weight: 700;
+      color: var(--text-primary); margin: 0 0 2px 0;
+    }
+
+    .notas-header p {
+      font-size: 7.5px; color: var(--text-muted); margin: 0;
+    }
+
+    .chat-container {
+      flex: 1; min-height: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1; min-height: 0; overflow-y: auto;
+      padding: 12px 14px; display: flex;
+      flex-direction: column; gap: 10px;
+    }
+
+    .chat-msg {
+      display: flex; flex-direction: column; gap: 2px;
+      max-width: 62%;
+    }
+
+    .chat-msg--self {
+      align-self: flex-end; align-items: flex-end;
+    }
+
+    .chat-msg--other {
+      align-self: flex-start; align-items: flex-start;
+    }
+
+    .chat-msg-sender {
+      font-size: 7px; font-weight: 600;
+      color: var(--brand); margin-bottom: 1px;
+    }
+
+    .chat-msg--other .chat-msg-sender {
+      color: var(--text-muted);
+    }
+
+    .chat-bubble {
+      padding: 6px 10px; border-radius: 12px;
+      font-size: 8px; line-height: 1.45;
+      max-width: 100%; word-break: break-word;
+    }
+
+    .chat-msg--self .chat-bubble {
+      background: var(--brand); color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+
+    .chat-msg--other .chat-bubble {
+      background: #F3F4F6; color: var(--text-primary);
+      border-bottom-left-radius: 3px;
+    }
+
+    .chat-msg-time {
+      font-size: 6px; color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .chat-date-divider {
+      text-align: center; font-size: 6.5px;
+      color: var(--text-muted); position: relative;
+      margin: 4px 0;
+    }
+
+    .chat-date-divider::before,
+    .chat-date-divider::after {
+      content: ''; position: absolute; top: 50%;
+      width: 38%; height: 1px; background: var(--border);
+    }
+    .chat-date-divider::before { left: 0; }
+    .chat-date-divider::after { right: 0; }
+
+    .chat-input-bar {
+      flex-shrink: 0;
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .chat-input {
+      flex: 1; border: 1px solid var(--border);
+      border-radius: 20px; padding: 5px 12px;
+      font-size: 8px; font-family: 'Inter', sans-serif;
+      background: #fff; outline: none; color: var(--text-primary);
+      resize: none;
+    }
+
+    .chat-input::placeholder { color: var(--text-muted); }
+
+    .chat-send-btn {
+      background: var(--brand); color: #fff;
+      border: none; border-radius: 20px;
+      padding: 5px 14px; font-size: 8px;
+      font-weight: 600; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .chat-send-btn:hover { background: var(--brand-hover, #ea6b0e); }
+
+    /* ─── Vista General ─── */
+    .overview-page {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: row;
+      overflow: hidden; box-sizing: border-box;
+      padding: 8px; gap: 6px;
+    }
+
+    .overview-sidebar {
+      width: 130px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 6px;
+      overflow: hidden;
+    }
+
+    .overview-sidebar-title {
+      font-size: 11px; font-weight: 700;
+      color: var(--text-primary); margin: 0;
+    }
+
+    .overview-sidebar-sub {
+      font-size: 6.5px; color: var(--text-muted); margin: 0;
+    }
+
+    .member-chip {
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 7px; border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff; cursor: default;
+      transition: background 0.12s;
+      pointer-events: none;
+    }
+    .member-chip:hover { background: #fff; }
+
+    .member-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+
+    .member-chip-name {
+      font-size: 7.5px; font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .overview-calendar-wrap {
+      flex: 1; min-width: 0;
+      background: var(--bg-surface); border-radius: 8px;
+      padding: 9px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* Per-doctor event colour classes */
+    .calendar-event-rico      { background-color: #EEF2FF !important; }
+    .calendar-event-rico      .fc-event-main { color: #3730A3 !important; }
+    .calendar-event-maria     { background-color: #FDF2F8 !important; }
+    .calendar-event-maria     .fc-event-main { color: #9D174D !important; }
+    .calendar-event-laura     { background-color: #F0FDFA !important; }
+    .calendar-event-laura     .fc-event-main { color: #134E4A !important; }
+    .calendar-event-dlaura    { background-color: #FFFBEB !important; }
+    .calendar-event-dlaura    .fc-event-main { color: #92400E !important; }
+    .calendar-event-sebas     { background-color: #F5F3FF !important; }
+    .calendar-event-sebas     .fc-event-main { color: #5B21B6 !important; }
+
+    /* ─── Team Page ─── */
+    .equipo-page {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      padding: 10px; gap: 6px; box-sizing: border-box; overflow: hidden;
+    }
+    .equipo-header {
+      flex-shrink: 0;
+    }
+    .equipo-title {
+      font-size: 13px; font-weight: 700; color: var(--text-primary); line-height: 1.2;
+    }
+    .equipo-subtitle {
+      font-size: 8px; color: var(--text-muted); margin-top: 2px;
+    }
+    .equipo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-auto-rows: auto;
+      gap: 7px;
+      align-content: start;
+      flex: 1; min-height: 0;
+    }
+    .team-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px 8px 10px;
+      display: flex; flex-direction: column; gap: 4px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .team-card-top {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .team-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .team-name {
+      font-size: 8px; font-weight: 700; color: var(--text-primary); line-height: 1.2;
+    }
+    .team-role-badge {
+      display: inline-block;
+      font-size: 6px; font-weight: 600; text-transform: uppercase;
+      padding: 2px 5px; border-radius: 20px; letter-spacing: 0.3px;
+    }
+    .team-badge-admin   { background: #FFF7ED; color: var(--brand); }
+    .team-badge-dentist { background: #EFF6FF; color: #1D4ED8; }
+    .team-badge-maxilo  { background: #F5F3FF; color: #5B21B6; }
+    .team-badge-agente  { background: #F0FDF4; color: #15803D; }
+    .team-info {
+      font-size: 7px; color: var(--text-muted); line-height: 1.5;
+    }
+    .team-divider {
+      border: none; border-top: 1px solid var(--border); margin: 3px 0 2px;
+    }
+    .team-toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .team-toggle-label {
+      font-size: 7px; color: var(--text-muted);
+    }
+    .team-toggle {
+      width: 22px; height: 12px; border-radius: 8px;
+      position: relative; cursor: default; transition: background 0.2s;
+      pointer-events: none;
+    }
+    .team-toggle.on  { background: var(--brand); }
+    .team-toggle.off { background: #D1D5DB; }
+    .team-toggle-thumb {
+      position: absolute; top: 2px; width: 8px; height: 8px;
+      border-radius: 50%; background: #fff;
+      transition: left 0.2s;
+    }
+    .team-toggle.on  .team-toggle-thumb { left: 12px; }
+    .team-toggle.off .team-toggle-thumb { left: 2px; }
+    .team-status-dot {
+      width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 3px;
+    }
+    .team-active-badge {
+      display: inline-flex; align-items: center;
+      font-size: 6px; font-weight: 600; padding: 2px 5px; border-radius: 20px;
+      background: #F0FDF4; color: #15803D;
+    }
+    .team-you-tag {
+      font-size: 6px; font-weight: 600; color: var(--text-muted);
+      background: var(--bg-page); padding: 1px 4px; border-radius: 4px; margin-left: 3px;
+    }
+
+    /* ═══════════════════════════════════════════
+       MOBILE VERSION — fixed-size frame, scaled
+       to fit any container proportionally (no
+       layout reflow, just visual shrink).
+    ═══════════════════════════════════════════ */
+  </style>
+</head>
+
+<body>
+<div class="scale-wrapper">
+<div class="scale-frame" id="scaleFrame">
+<div class="layout">
+
+  <!-- ═══ NAVBAR ═══ -->
+  <header class="top-navbar">
+    <div class="navbar-left">
+      <span class="navbar-logo-container" style="pointer-events:none;cursor:default;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" style="transform: scaleX(-1)">
+          <path d="M12 2C6.48 2 2 6.48 2 12H22C22 6.48 17.52 2 12 2Z" fill="var(--brand)"/>
+          <path d="M12 12V19C12 20.1 11.1 21 10 21C8.9 21 8 20.1 8 19" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </span>
+    </div>
+
+    <nav class="navbar-center">
+      <button class="nav-item active" data-page="dashboard" title="Dashboard">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </button>
+      <button class="nav-item" data-page="pendientes" title="Pendientes">
+        <div class="nav-icon-wrapper">
+          <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="nav-badge">16</span>
+        </div>
+      </button>
+      <button class="nav-item" data-page="analytics" title="Analytics">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+      </button>
+      <button class="nav-item" data-page="notas" title="Notas">
+        <div class="nav-icon-wrapper">
+          <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="nav-badge" style="background:var(--cancelled)">2</span>
+        </div>
+      </button>
+      <button class="nav-item" data-page="overview" title="Vista General">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+      </button>
+      <button class="nav-item" data-page="equipo" title="Equipo">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </button>
+      <button class="nav-item" title="Canceladas">
+        <svg class="nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+      </button>
+    </nav>
+
+    <div class="navbar-right">
+      <div class="user-profile-display">
+        <div class="user-avatar">S</div>
+        <div class="user-info">
+          <span class="user-name">Sebas</span>
+          <span class="user-email">sebastian.sosa.ia@gmail.com</span>
+        </div>
+        <svg class="dropdown-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN AREA ═══ -->
+  <div class="main-area">
+    <div class="content">
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="dashboard-page">
+        <div class="dashboard-page">
+          <aside class="upcoming-events-sidebar">
+            <div class="mini-calendar">
+              <div class="mini-calendar-header">
+                <button id="mc-prev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+                <span id="mc-title"></span>
+                <button id="mc-next"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+              </div>
+              <div class="mini-calendar-weekdays">
+                <span>Do</span><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sa</span>
+              </div>
+              <div class="mini-calendar-grid" id="mc-grid"></div>
+            </div>
+
+            <div class="upcoming-section">
+              <h2 class="upcoming-title">Próximas Citas</h2>
+              <div class="upcoming-list" id="upcoming-list"></div>
+            </div>
+          </aside>
+
+          <div class="calendar-container">
+            <div id="calendar" style="height:100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="analytics-page">
+        <div class="analytics-page">
+          <div class="analytics-header">
+            <h2>Estadísticas</h2>
+            <p>Resumen de actividad basado en todas las citas de la organización.</p>
+          </div>
+
+          <!-- Metrics Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card metric-card--total">
+              <svg class="metric-bg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="4" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 2v4M16 2v4M3 10h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M8 14h2M11 14h5M8 17h2M11 17h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <div class="metric-content">
+                <span class="metric-value" id="metric-total">56</span>
+                <span class="metric-label">TOTAL CITAS</span>
+              </div>
+            </div>
+            <div class="metric-card metric-card--confirmed">
+              <svg class="metric-bg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M7.5 12.5l3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="metric-content">
+                <span class="metric-value" id="metric-confirmed">40</span>
+                <span class="metric-label">CONFIRMADAS</span>
+              </div>
+            </div>
+            <div class="metric-card metric-card--pending">
+              <svg class="metric-bg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="metric-content">
+                <span class="metric-value" id="metric-pending">16</span>
+                <span class="metric-label">PENDIENTES</span>
+              </div>
+            </div>
+            <div class="metric-card metric-card--cancelled">
+              <svg class="metric-bg-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <div class="metric-content">
+                <span class="metric-value" id="metric-cancelled">3</span>
+                <span class="metric-label">CANCELADAS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Evolution Chart -->
+          <div class="analytics-card area-card">
+            <h3 class="card-title">Evolución</h3>
+            <div class="recharts-shell recharts-shell--area" style="padding:0;overflow:hidden;">
+              <!-- SVG area/line chart: viewBox width=400 height=65, y-axis inverted (0=top, 65=bottom) -->
+              <!-- data points (x, y): Jan=0,40 Feb=60,25 Mar=120,32 Apr=180,15 May=240,28 Jun=300,10 Jul=360,18 right=400,18 -->
+              <svg width="100%" height="100%" viewBox="0 0 400 65" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#F97316" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#F97316" stop-opacity="0.03"/>
+                  </linearGradient>
+                </defs>
+                <!-- filled area -->
+                <path d="M0,40 C30,40 45,25 60,25 C90,25 105,32 120,32 C150,32 165,15 180,15 C210,15 225,28 240,28 C270,28 285,10 300,10 C330,10 345,18 360,18 L400,18 L400,65 L0,65 Z"
+                      fill="url(#areaGrad)"/>
+                <!-- line -->
+                <path d="M0,40 C30,40 45,25 60,25 C90,25 105,32 120,32 C150,32 165,15 180,15 C210,15 225,28 240,28 C270,28 285,10 300,10 C330,10 345,18 360,18 L400,18"
+                      fill="none" stroke="#F97316" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Charts Split -->
+          <div class="charts-split">
+            <!-- Donut Chart -->
+            <div class="analytics-card donut-card">
+              <h3 class="card-title">Distribución</h3>
+              <div class="donut-content">
+                <div class="donut-chart-container">
+                  <svg width="70" height="70" viewBox="0 0 150 150" style="transform:rotate(-90deg)">
+                    <!-- track -->
+                    <circle cx="75" cy="75" r="55" fill="none" stroke="#E5E7EB" stroke-width="26"/>
+                    <!-- confirmed: 71% → 0.71×345.6=245.4 -->
+                    <circle cx="75" cy="75" r="55" fill="none" stroke="#10B981" stroke-width="26" stroke-dasharray="245.4 345.6" stroke-dashoffset="0"/>
+                    <!-- pending: 29% → 0.29×345.6=100.2 -->
+                    <circle cx="75" cy="75" r="55" fill="none" stroke="#F97316" stroke-width="26" stroke-dasharray="100.2 345.6" stroke-dashoffset="-245.4"/>
+                  </svg>
+                  <div class="donut-center-overlay">
+                    <div class="donut-center-value" id="donut-total">56</div>
+                    <div class="donut-center-label">Total</div>
+                  </div>
+                </div>
+                <div class="donut-legend">
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#10B981;"></span>
+                    <span class="legend-label">Confirmadas</span>
+                    <span class="legend-count" id="legend-confirmed">40</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#F97316;"></span>
+                    <span class="legend-label">Pendientes</span>
+                    <span class="legend-count" id="legend-pending">16</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-dot" style="background:#EF4444;"></span>
+                    <span class="legend-label">Canceladas</span>
+                    <span class="legend-count" id="legend-cancelled">3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="analytics-card bar-card">
+              <div class="comparison-header">
+                <h3 class="card-title" style="margin-bottom:0;">Tendencia Mensual</h3>
+                <div class="comparison-meta">
+                  <span class="delta-pill delta-pill--up">+12.5% vs mes pasado</span>
+                  <div class="comparison-legend">
+                    <span class="legend-item-inline">
+                      <span class="legend-square" style="background:#CBD5E1;"></span>
+                      Mes Anterior
+                    </span>
+                    <span class="legend-item-inline">
+                      <span class="legend-square" style="background:#F97316;"></span>
+                      Mes Actual
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="recharts-shell recharts-shell--bar">
+                <div style="height:100%;display:flex;align-items:flex-end;justify-content:space-around;gap:5px;">
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:35px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:48px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:28px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:40px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:42px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:56px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:36px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:50px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:20px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:32px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                  <div style="display:flex;gap:2px;align-items:flex-end;flex:1;justify-content:center;">
+                    <div style="width:7px;height:30px;background:#CBD5E1;border-radius:2px 2px 0 0;"></div>
+                    <div style="width:7px;height:44px;background:#F97316;border-radius:2px 2px 0 0;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Grid -->
+          <div class="bottom-grid">
+            <!-- Top Clients -->
+            <div class="chart-card">
+              <h3>Clientes Frecuentes</h3>
+              <div class="client-list">
+                <div class="client-row">
+                  <span class="client-rank">1</span>
+                  <span class="client-name-text">Juan García</span>
+                  <div class="client-bar-wrapper">
+                    <div class="client-bar-bg">
+                      <div class="client-bar-fill" style="width:100%;"></div>
+                    </div>
+                  </div>
+                  <span class="client-count">12</span>
+                </div>
+                <div class="client-row">
+                  <span class="client-rank">2</span>
+                  <span class="client-name-text">María López</span>
+                  <div class="client-bar-wrapper">
+                    <div class="client-bar-bg">
+                      <div class="client-bar-fill" style="width:75%;"></div>
+                    </div>
+                  </div>
+                  <span class="client-count">9</span>
+                </div>
+                <div class="client-row">
+                  <span class="client-rank">3</span>
+                  <span class="client-name-text">Carlos Méndez</span>
+                  <div class="client-bar-wrapper">
+                    <div class="client-bar-bg">
+                      <div class="client-bar-fill" style="width:58%;"></div>
+                    </div>
+                  </div>
+                  <span class="client-count">7</span>
+                </div>
+                <div class="client-row">
+                  <span class="client-rank">4</span>
+                  <span class="client-name-text">Ana Rodríguez</span>
+                  <div class="client-bar-wrapper">
+                    <div class="client-bar-bg">
+                      <div class="client-bar-fill" style="width:42%;"></div>
+                    </div>
+                  </div>
+                  <span class="client-count">5</span>
+                </div>
+                <div class="client-row">
+                  <span class="client-rank">5</span>
+                  <span class="client-name-text">Miguel Torres</span>
+                  <div class="client-bar-wrapper">
+                    <div class="client-bar-bg">
+                      <div class="client-bar-fill" style="width:33%;"></div>
+                    </div>
+                  </div>
+                  <span class="client-count">4</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Popular Time Slots -->
+            <div class="chart-card">
+              <h3>Horarios Populares</h3>
+              <div class="timeslot-list">
+                <div class="timeslot-row">
+                  <span class="timeslot-label">09:00</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:100%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">8</span>
+                </div>
+                <div class="timeslot-row">
+                  <span class="timeslot-label">10:00</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:87%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">7</span>
+                </div>
+                <div class="timeslot-row">
+                  <span class="timeslot-label">14:00</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:75%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">6</span>
+                </div>
+                <div class="timeslot-row">
+                  <span class="timeslot-label">11:00</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:62%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">5</span>
+                </div>
+                <div class="timeslot-row">
+                  <span class="timeslot-label">15:30</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:50%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">4</span>
+                </div>
+                <div class="timeslot-row">
+                  <span class="timeslot-label">16:00</span>
+                  <div class="timeslot-bar-wrapper">
+                    <div class="timeslot-bar-bg">
+                      <div class="timeslot-bar-fill" style="width:37%;"></div>
+                    </div>
+                  </div>
+                  <span class="timeslot-count">3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PENDIENTES PAGE -->
+      <div class="page" id="pendientes-page">
+        <div class="pendientes-page">
+          <div class="pendientes-header">
+            <h1 class="pendientes-title">Pendientes</h1>
+            <p class="pendientes-subtitle">Aquí están todas tus citas pendientes de confirmación</p>
+          </div>
+
+          <div class="pendientes-list">
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Juan García</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Extracción de muela</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">10:30 - 11:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0001</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">María López</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Tratamiento de caries</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">14:00 - 14:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0002</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Carlos Mendez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Limpieza dental profunda</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">15:30 - 16:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0003</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Ana Rodríguez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Diseño de sonrisa</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">11:00 - 11:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0004</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Juan García</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Extracción de muela</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">10:30 - 11:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0001</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">María López</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Tratamiento de caries</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">14:00 - 14:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0002</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Carlos Mendez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Limpieza dental profunda</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">15:30 - 16:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0003</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Ana Rodríguez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Diseño de sonrisa</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">11:00 - 11:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0004</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Juan García</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Extracción de muela</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">10:30 - 11:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0001</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">María López</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Tratamiento de caries</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">14:00 - 14:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0002</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Carlos Mendez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Limpieza dental profunda</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">15:30 - 16:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0003</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Ana Rodríguez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Diseño de sonrisa</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">11:00 - 11:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0004</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Juan García</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Extracción de muela</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">10:30 - 11:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0001</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">María López</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Tratamiento de caries</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">14:00 - 14:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0002</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Carlos Mendez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Limpieza dental profunda</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">15:30 - 16:00</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0003</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+
+            <div class="pending-card">
+              <div class="pending-card-header">
+                <h3 class="pending-card-title">Ana Rodríguez</h3>
+                <div class="pending-status-badge"><div class="pending-status-dot"></div>Pendiente</div>
+              </div>
+              <div class="pending-card-details">
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Motivo</div><div class="pending-detail-value">Diseño de sonrisa</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Hora</div><div class="pending-detail-value">11:00 - 11:30</div></div>
+                </div>
+                <div class="pending-detail-row">
+                  <svg class="pending-detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                  <div class="pending-detail-text"><div class="pending-detail-label">Contacto</div><div class="pending-detail-value">+504 9999-0004</div></div>
+                </div>
+              </div>
+              <div class="pending-card-footer">
+                <button class="pending-btn pending-btn-accept">Confirmar</button>
+                <button class="pending-btn pending-btn-deny">Rechazar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+      <!-- NOTAS PAGE -->
+      <div class="page" id="notas-page">
+        <div class="notas-page">
+          <div class="notas-header">
+            <h2>Notas del Equipo</h2>
+            <p>Canal interno del equipo de la clínica</p>
+          </div>
+
+          <div class="chat-container">
+            <div class="chat-messages">
+
+              <div class="chat-date-divider">Hoy — 3 de mayo, 2026</div>
+
+              <div class="chat-msg chat-msg--other">
+                <span class="chat-msg-sender">Dr. Rico</span>
+                <div class="chat-bubble">Buenos días equipo 👋 Hoy tenemos paciente nuevo a las 10:00. ¿La sala 2 está disponible?</div>
+                <span class="chat-msg-time">08:14 a.m.</span>
+              </div>
+
+              <div class="chat-msg chat-msg--other">
+                <span class="chat-msg-sender">Dra. María</span>
+                <div class="chat-bubble">Sí, queda libre desde las 9:30. Yo la preparo 👍</div>
+                <span class="chat-msg-time">08:17 a.m.</span>
+              </div>
+
+              <div class="chat-msg chat-msg--self">
+                <span class="chat-msg-sender">Sebas</span>
+                <div class="chat-bubble">Ya confirmé la cita. El paciente llega puntual a las 10:00.</div>
+                <span class="chat-msg-time">08:21 a.m.</span>
+              </div>
+
+              <div class="chat-msg chat-msg--other">
+                <span class="chat-msg-sender">Asistente Laura</span>
+                <div class="chat-bubble">También confirmé los 3 pacientes de la tarde. Todos listos ✅</div>
+                <span class="chat-msg-time">08:31 a.m.</span>
+              </div>
+
+              <div class="chat-msg chat-msg--self">
+                <span class="chat-msg-sender">Sebas</span>
+                <div class="chat-bubble">Perfecto equipo, los aviso cuando llegue 🙌</div>
+                <span class="chat-msg-time">08:46 a.m.</span>
+              </div>
+
+              <div class="chat-msg chat-msg--other">
+                <span class="chat-msg-sender">Dr. Rico</span>
+                <div class="chat-bubble">Gracias a todos, buena jornada 💪</div>
+                <span class="chat-msg-time">08:49 a.m.</span>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="chat-input-bar">
+            <input class="chat-input" type="text" placeholder="Escribe una nota para el equipo..."/>
+            <button class="chat-send-btn">Enviar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERVIEW PAGE -->
+      <div class="page" id="overview-page">
+        <div class="overview-page">
+          <aside class="overview-sidebar">
+            <p class="overview-sidebar-title">Vista General</p>
+            <p class="overview-sidebar-sub">Todas las citas del equipo</p>
+            <div class="member-chip">
+              <span class="member-dot" style="background:#6366F1;"></span>
+              <span class="member-chip-name">Dr. Rico</span>
+            </div>
+            <div class="member-chip">
+              <span class="member-dot" style="background:#EC4899;"></span>
+              <span class="member-chip-name">Dra. María</span>
+            </div>
+            <div class="member-chip">
+              <span class="member-dot" style="background:#14B8A6;"></span>
+              <span class="member-chip-name">Asistente Laura</span>
+            </div>
+            <div class="member-chip">
+              <span class="member-dot" style="background:#F59E0B;"></span>
+              <span class="member-chip-name">Dra. Laura</span>
+            </div>
+            <div class="member-chip">
+              <span class="member-dot" style="background:#7C3AED;"></span>
+              <span class="member-chip-name">Dr. Sebastián</span>
+            </div>
+          </aside>
+          <div class="overview-calendar-wrap">
+            <div id="overview-calendar" style="height:100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="equipo-page">
+        <div class="equipo-page">
+          <div class="equipo-header">
+            <p class="equipo-title">Equipo</p>
+            <p class="equipo-subtitle">Gestión de miembros del equipo</p>
+          </div>
+          <div class="equipo-grid">
+
+            <!-- Dr. Sebastián — Admin (YOU) -->
+            <div class="team-card">
+              <div class="team-card-top">
+                <div class="team-avatar" style="background:#7C3AED;">S</div>
+                <div>
+                  <div class="team-name">Dr. Sebastián <span class="team-you-tag">Tú</span></div>
+                  <span class="team-role-badge team-badge-admin">Administrador</span>
+                </div>
+              </div>
+              <div class="team-info">director<br>admin@kivo.com</div>
+              <hr class="team-divider"/>
+              <div class="team-toggle-row">
+                <div class="team-active-badge"><span class="team-status-dot" style="background:#22C55E;"></span>Activo</div>
+              </div>
+            </div>
+
+            <!-- Dr. Rico — Dentista -->
+            <div class="team-card">
+              <div class="team-card-top">
+                <div class="team-avatar" style="background:#6366F1;">R</div>
+                <div>
+                  <div class="team-name">Dr. Rico</div>
+                  <span class="team-role-badge team-badge-dentist">Dentista</span>
+                </div>
+              </div>
+              <div class="team-info">odontología general<br>dr.rico@kivo.com</div>
+              <hr class="team-divider"/>
+              <div class="team-toggle-row">
+                <div class="team-active-badge"><span class="team-status-dot" style="background:#22C55E;"></span>Activo</div>
+                <div class="team-toggle on"><div class="team-toggle-thumb"></div></div>
+              </div>
+            </div>
+
+            <!-- Dra. María — Dentista -->
+            <div class="team-card">
+              <div class="team-card-top">
+                <div class="team-avatar" style="background:#EC4899;">M</div>
+                <div>
+                  <div class="team-name">Dra. María</div>
+                  <span class="team-role-badge team-badge-dentist">Dentista</span>
+                </div>
+              </div>
+              <div class="team-info">ortodoncia<br>dra.maria@kivo.com</div>
+              <hr class="team-divider"/>
+              <div class="team-toggle-row">
+                <div class="team-active-badge"><span class="team-status-dot" style="background:#22C55E;"></span>Activo</div>
+                <div class="team-toggle on"><div class="team-toggle-thumb"></div></div>
+              </div>
+            </div>
+
+            <!-- Dra. Laura — Maxilofacial -->
+            <div class="team-card">
+              <div class="team-card-top">
+                <div class="team-avatar" style="background:#F59E0B;">L</div>
+                <div>
+                  <div class="team-name">Dra. Laura</div>
+                  <span class="team-role-badge team-badge-maxilo">Maxilofacial</span>
+                </div>
+              </div>
+              <div class="team-info">cirugía maxilofacial<br>dra.laura@kivo.com</div>
+              <hr class="team-divider"/>
+              <div class="team-toggle-row">
+                <div class="team-active-badge"><span class="team-status-dot" style="background:#22C55E;"></span>Activo</div>
+                <div class="team-toggle on"><div class="team-toggle-thumb"></div></div>
+              </div>
+            </div>
+
+            <!-- Asistente Laura — Agente -->
+            <div class="team-card">
+              <div class="team-card-top">
+                <div class="team-avatar" style="background:#14B8A6;">A</div>
+                <div>
+                  <div class="team-name">Asist. Laura</div>
+                  <span class="team-role-badge team-badge-agente">Agente</span>
+                </div>
+              </div>
+              <div class="team-info">recepción<br>laura.asist@kivo.com</div>
+              <hr class="team-divider"/>
+              <div class="team-toggle-row">
+                <div class="team-active-badge"><span class="team-status-dot" style="background:#22C55E;"></span>Activo</div>
+                <div class="team-toggle on"><div class="team-toggle-thumb"></div></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+  <!-- Chatbot button -->
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detail-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close-btn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div id="modal-status-pill" class="modal-status-pill">
+        <span id="modal-status-dot" style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span>
+        <span id="modal-status-text">Confirmada</span>
+      </div>
+      <div class="modal-client-name" id="modal-client-name"></div>
+      <div class="modal-detail-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="modal-time"></span>
+      </div>
+      <div class="modal-detail-row" id="modal-motivo-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span id="modal-motivo"></span>
+      </div>
+      <div class="modal-detail-row" id="modal-contact-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.39 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.79a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span id="modal-contact"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn accept" onclick="closeModal()">Aceptar</button>
+        <button class="modal-btn deny" onclick="closeModal()">Denegar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<script>
+  /* ════════════════════════════════════════
+     SCALE FRAME — fit the container exactly.
+     Width is fixed at 600px (base). Height is
+     computed from the container's aspect ratio
+     so the frame fills it with no empty space
+     above or below. Cards & calendar grow to
+     occupy the full vertical space.
+  ════════════════════════════════════════ */
+  (function setupScale() {
+    const BASE_W = 480;
+    const frame = document.getElementById('scaleFrame');
+    if (!frame) return;
+
+    function applyScale() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw === 0 || vh === 0) return;
+      const scale = vw / BASE_W;
+      const baseH = vh / scale;
+      frame.style.height = baseH + 'px';
+      frame.style.transform = 'scale(' + scale + ')';
+
+      // Notify FullCalendar instances so they re-measure
+      // and properly expand rows to fill the new height.
+      if (window.calendarInstance && typeof window.calendarInstance.updateSize === 'function') {
+        try { window.calendarInstance.updateSize(); } catch(e) {}
+      }
+      if (window.overviewInstance && typeof window.overviewInstance.updateSize === 'function') {
+        try { window.overviewInstance.updateSize(); } catch(e) {}
+      }
+    }
+
+    applyScale();
+    window.addEventListener('resize', applyScale);
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(applyScale);
+      ro.observe(document.body);
+    }
+    // Expose so the rest of the script can trigger a re-measure
+    // after navigating between pages (since FullCalendar mismeasures
+    // when a page is initialised while hidden).
+    window.__applyScale = applyScale;
+  })();
+
+  /* ════════════════════════════════════════
+     PAGE NAVIGATION (DISABLED - Animation Only)
+  ════════════════════════════════════════ */
+  // All page navigation disabled for demo animation mode
+  /*
+  document.querySelectorAll('[data-page]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const page = btn.getAttribute('data-page');
+
+      document.querySelectorAll('[data-page]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`${page}-page`).classList.add('active');
+
+      if (page === 'dashboard' && !calendarInstance) {
+        setTimeout(() => initializeCalendar(), 100);
+      }
+      if (page === 'notas') {
+        const msgs = document.querySelector('.chat-messages');
+        if (msgs) setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 50);
+      }
+      if (page === 'overview') {
+        setTimeout(() => initializeOverviewCalendar(), 100);
+      }
+    });
+  });
+  */
+
+  // Scroll chat to bottom on initial load
+  (function() {
+    const msgs = document.querySelector('.chat-messages');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+  })();
+
+  /* ════════════════════════════════════════
+     DEMO DATA
+  ════════════════════════════════════════ */
+  const DEMO_EVENTS = [
+    { id:'1',  title:'Ana Martínez',   start:'2026-05-04T06:30:00', end:'2026-05-04T08:00:00', status:'confirmada', motivo:'Extracción de muela',            contacto:'+504 9999-0001' },
+    { id:'2',  title:'José Rivera',    start:'2026-05-04T08:30:00', end:'2026-05-04T10:30:00', status:'confirmada', motivo:'Tratamiento de caries',           contacto:'+504 9999-0002' },
+    { id:'3',  title:'Lucía Gómez',    start:'2026-05-04T11:00:00', end:'2026-05-04T12:30:00', status:'confirmada', motivo:'Consulta de valoración dental',   contacto:'+504 9999-0003' },
+    { id:'4',  title:'Sofía Castillo', start:'2026-05-05T09:00:00', end:'2026-05-05T10:30:00', status:'confirmada', motivo:'Diseño de sonrisa',               contacto:'+504 9999-0004' },
+    { id:'5',  title:'Gabriel Núñez',  start:'2026-05-05T13:30:00', end:'2026-05-05T15:00:00', status:'confirmada', motivo:'Blanqueamiento dental',           contacto:'+504 9999-0005' },
+    { id:'6',  title:'Andrea Duarte',  start:'2026-05-06T10:00:00', end:'2026-05-06T12:00:00', status:'pendiente',  motivo:'Diseño de sonrisa',               contacto:'+504 9999-0006' },
+    { id:'7',  title:'Daniel Flores',  start:'2026-05-07T07:00:00', end:'2026-05-07T09:00:00', status:'confirmada', motivo:'Colocación de brackets',          contacto:'+504 9999-0007' },
+    { id:'8',  title:'Fernanda Reyes', start:'2026-05-07T09:30:00', end:'2026-05-07T11:00:00', status:'confirmada', motivo:'Limpieza dental profunda',        contacto:'+504 9999-0008' },
+    { id:'9',  title:'Miguel Torres',  start:'2026-05-07T11:30:00', end:'2026-05-07T13:30:00', status:'confirmada', motivo:'Tratamiento de encías',           contacto:'+504 9999-0009' },
+    { id:'10', title:'Andrés Aguilar', start:'2026-05-08T10:00:00', end:'2026-05-08T12:00:00', status:'confirmada', motivo:'Consulta de ortodoncia',          contacto:'+504 9999-0010' },
+    { id:'11', title:'Valeria Pineda', start:'2026-05-09T08:30:00', end:'2026-05-09T10:30:00', status:'confirmada', motivo:'Extracción de cordales',          contacto:'+504 9999-0011' },
+  ];
+
+  const RANDOM_DOTS = {
+    1:2, 2:0, 3:0, 4:3, 5:2, 6:1, 7:3,
+    8:0, 9:2, 10:0, 11:0, 12:3, 13:2, 14:1,
+    15:0, 16:2, 17:0, 18:1, 19:0, 20:2, 21:1,
+    22:0, 23:0, 24:2, 25:1, 26:3, 27:0, 28:0,
+    29:1, 30:0, 31:2
+  };
+
+  const MONTH_NAMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  let mcDate = new Date(2026, 4, 1);
+  let mcSelected = new Date(2026, 4, 3);
+
+  function buildMiniCalendar() {
+    const title = document.getElementById('mc-title');
+    const grid  = document.getElementById('mc-grid');
+    title.textContent = `${MONTH_NAMES[mcDate.getMonth()]} ${mcDate.getFullYear()}`;
+    grid.innerHTML = '';
+
+    const year = mcDate.getFullYear();
+    const month = mcDate.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date(2026, 4, 3);
+
+    for (let i = 0; i < firstDay; i++) {
+      const el = document.createElement('div');
+      el.className = 'mini-calendar-cell empty';
+      grid.appendChild(el);
+    }
+
+    for (let i = 1; i <= daysInMonth; i++) {
+      const el = document.createElement('div');
+      const isToday    = today.getDate() === i && today.getMonth() === month && today.getFullYear() === year;
+      const isSelected = mcSelected.getDate() === i && mcSelected.getMonth() === month && mcSelected.getFullYear() === year;
+
+      let dotCount = 0;
+      if (year === 2026 && month === 4) {
+        dotCount = RANDOM_DOTS[i] || 0;
+      } else {
+        const seed = (year * 100 + month) * 31 + i;
+        dotCount = [0, 0, 1, 0, 2, 1, 0, 3, 0, 1][seed % 10];
+      }
+
+      el.className = 'mini-calendar-cell' +
+        (isToday && !isSelected ? ' today' : '') +
+        (isSelected ? ' selected' : '');
+
+      const span = document.createElement('span');
+      span.className = 'day-number';
+      span.textContent = i;
+      el.appendChild(span);
+
+      if (dotCount > 0) {
+        const dots = document.createElement('div');
+        dots.className = 'activity-dots';
+        for (let d = 0; d < dotCount; d++) {
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dots.appendChild(dot);
+        }
+        el.appendChild(dots);
+      }
+
+      // el.addEventListener('click', () => {
+      //   mcSelected = new Date(year, month, i);
+      //   buildMiniCalendar();
+      //   if (calendarInstance) calendarInstance.gotoDate(mcSelected);
+      // });
+      grid.appendChild(el);
+    }
+  }
+
+  // document.getElementById('mc-prev').addEventListener('click', () => {
+  //   mcDate = new Date(mcDate.getFullYear(), mcDate.getMonth() - 1, 1);
+  //   buildMiniCalendar();
+  // });
+  // document.getElementById('mc-next').addEventListener('click', () => {
+  //   mcDate = new Date(mcDate.getFullYear(), mcDate.getMonth() + 1, 1);
+  //   buildMiniCalendar();
+  // });
+
+  function buildUpcomingList() {
+    const container = document.getElementById('upcoming-list');
+    const now = new Date(2026, 4, 3, 0, 0);
+    const upcoming = DEMO_EVENTS
+      .filter(e => new Date(e.start) >= now)
+      .sort((a, b) => new Date(a.start) - new Date(b.start))
+      .slice(0, 5);
+
+    container.innerHTML = '';
+    upcoming.forEach(ev => {
+      const card = document.createElement('div');
+      card.className = 'upcoming-card';
+      const timeStr = formatTime(ev.start) + ' - ' + formatTime(ev.end);
+      card.innerHTML = `
+        <div class="upcoming-header">
+          <span class="status-indicator ${ev.status}"></span>
+          <div class="upcoming-info">
+            <h3 class="upcoming-client">${ev.title}</h3>
+            ${ev.motivo ? `<p class="upcoming-reason">${ev.motivo}</p>` : ''}
+          </div>
+          <svg class="upcoming-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="upcoming-footer">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="upcoming-time">${timeStr}</span>
+        </div>`;
+      // card.addEventListener('click', () => openModal(ev));
+      container.appendChild(card);
+    });
+  }
+
+  function formatTime(isoStr) {
+    return new Date(isoStr).toLocaleTimeString('es-HN', {
+      timeZone: 'America/Tegucigalpa',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function openModal(ev) {
+    const modal = document.getElementById('detail-modal');
+    document.getElementById('modal-client-name').textContent = ev.title;
+    document.getElementById('modal-time').textContent = formatTime(ev.start) + ' – ' + formatTime(ev.end);
+    document.getElementById('modal-motivo').textContent = ev.motivo || '—';
+    document.getElementById('modal-contact').textContent = ev.contacto || '—';
+    const pill = document.getElementById('modal-status-pill');
+    const statusText = document.getElementById('modal-status-text');
+    if (ev.status === 'confirmada') {
+      pill.className = 'modal-status-pill';
+      statusText.textContent = 'Confirmada';
+    } else {
+      pill.className = 'modal-status-pill pendiente';
+      statusText.textContent = 'Pendiente';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('detail-modal').classList.remove('open');
+  }
+
+  // document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  // document.getElementById('detail-modal').addEventListener('click', (e) => {
+  //   if (e.target === e.currentTarget) closeModal();
+  // });
+
+  let calendarInstance = null;
+
+  function initializeCalendar() {
+    if (calendarInstance) return;
+    const calendarEl = document.getElementById('calendar');
+    calendarInstance = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek',
+      initialDate: '2026-05-03',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+      buttonText: { today:'Hoy', month:'Mes', week:'Semana', day:'Día' },
+      locale: 'es',
+      height: '100%',
+      expandRows: false,
+      slotMinTime: '06:00:00',
+      slotMaxTime: '13:00:00',
+      allDaySlot: false,
+      nowIndicator: false,
+      now: '2026-05-03T09:15:00',
+      scrollTime: '07:30:00',
+      events: DEMO_EVENTS.map(e => ({
+        id: e.id,
+        title: e.title,
+        start: e.start,
+        end: e.end,
+        className: `calendar-event-${e.status}`,
+        extendedProps: { motivo: e.motivo, status: e.status, contacto: e.contacto }
+      })),
+      eventContent: (info) => {
+        const motivo = info.event.extendedProps.motivo;
+        const isMonth = info.view.type === 'dayGridMonth';
+        if (isMonth) {
+          return {
+            html: `<div style="display:flex;align-items:center;gap:3px;padding:2px 4px;font-size:9px;font-weight:600;overflow:hidden;">
+              <span style="font-weight:500;opacity:0.8;flex-shrink:0;">${info.timeText}</span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${info.event.title}</span>
+            </div>`
+          };
+        }
+        return {
+          html: `<div class="fc-event-custom-content">
+            <div class="fc-event-time-row">
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span style="font-size:6px;opacity:0.7;">${info.timeText}</span>
+            </div>
+            <div class="fc-event-title-custom">${info.event.title}</div>
+            ${motivo ? `<div class="fc-event-motivo">${motivo}</div>` : ''}
+          </div>`
+        };
+      },
+      eventClick: (info) => {
+        const ep = info.event.extendedProps;
+        openModal({
+          title: info.event.title,
+          start: info.event.startStr,
+          end: info.event.endStr,
+          motivo: ep.motivo,
+          contacto: ep.contacto,
+          status: ep.status
+        });
+      }
+    });
+
+    calendarInstance.render();
+    window.calendarInstance = calendarInstance;
+    if (window.__applyScale) window.__applyScale();
+  }
+
+  const OVERVIEW_EVENTS = [
+    { title:'Ana Martínez — Dr. Rico',      start:'2026-05-04T06:30:00', end:'2026-05-04T08:00:00', doctor:'rico',  motivo:'Extracción de muela' },
+    { title:'José Rivera — Dr. Rico',       start:'2026-05-04T08:30:00', end:'2026-05-04T10:30:00', doctor:'rico',  motivo:'Tratamiento de caries' },
+    { title:'Lucía Gómez — Dra. María',     start:'2026-05-04T11:00:00', end:'2026-05-04T12:30:00', doctor:'maria', motivo:'Consulta de valoración' },
+    { title:'Sofía Castillo — Dr. Rico',    start:'2026-05-05T09:00:00', end:'2026-05-05T10:30:00', doctor:'rico',  motivo:'Diseño de sonrisa' },
+    { title:'Gabriel Núñez — Dra. María',   start:'2026-05-05T13:30:00', end:'2026-05-05T15:00:00', doctor:'maria', motivo:'Blanqueamiento dental' },
+    { title:'Andrea Duarte — Laura',        start:'2026-05-06T10:00:00', end:'2026-05-06T12:00:00', doctor:'laura', motivo:'Revisión periódica' },
+    { title:'Daniel Flores — Dr. Rico',     start:'2026-05-07T07:00:00', end:'2026-05-07T09:00:00', doctor:'rico',  motivo:'Colocación de brackets' },
+    { title:'Fernanda Reyes — Dra. María',  start:'2026-05-07T09:30:00', end:'2026-05-07T11:00:00', doctor:'maria', motivo:'Limpieza dental profunda' },
+    { title:'Miguel Torres — Dr. Rico',     start:'2026-05-07T11:30:00', end:'2026-05-07T13:30:00', doctor:'rico',  motivo:'Tratamiento de encías' },
+    { title:'Carmen Vidal — Laura',         start:'2026-05-07T14:00:00', end:'2026-05-07T15:00:00', doctor:'laura', motivo:'Revisión de brackets' },
+    { title:'Andrés Aguilar — Dra. María',  start:'2026-05-08T10:00:00', end:'2026-05-08T12:00:00', doctor:'maria', motivo:'Consulta de ortodoncia' },
+    { title:'Pedro Salas — Dr. Rico',       start:'2026-05-08T15:00:00', end:'2026-05-08T16:30:00', doctor:'rico',  motivo:'Implante dental' },
+    { title:'Valeria Pineda — Laura',       start:'2026-05-09T08:30:00', end:'2026-05-09T10:30:00', doctor:'laura',  motivo:'Extracción de cordales' },
+    { title:'Roberto Ibáñez — Dra. Laura',  start:'2026-05-06T07:00:00', end:'2026-05-06T08:30:00', doctor:'dlaura', motivo:'Cirugía de mandíbula' },
+    { title:'Isabel Mora — Dr. Sebastián',  start:'2026-05-08T07:30:00', end:'2026-05-08T09:30:00', doctor:'sebas',  motivo:'Evaluación maxilofacial' },
+  ];
+
+  let overviewInstance = null;
+
+  function initializeOverviewCalendar() {
+    if (overviewInstance) return;
+    const el = document.getElementById('overview-calendar');
+    overviewInstance = new FullCalendar.Calendar(el, {
+      initialView: 'timeGridWeek',
+      initialDate: '2026-05-03',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+      buttonText: { today:'Hoy', month:'Mes', week:'Semana', day:'Día' },
+      locale: 'es',
+      height: '100%',
+      expandRows: true,
+      slotMinTime: '06:00:00',
+      slotMaxTime: '19:00:00',
+      allDaySlot: false,
+      nowIndicator: false,
+      now: '2026-05-03T09:15:00',
+      scrollTime: '07:30:00',
+      events: OVERVIEW_EVENTS.map(e => ({
+        title: e.title,
+        start: e.start,
+        end: e.end,
+        className: `calendar-event-${e.doctor}`,
+        extendedProps: { motivo: e.motivo }
+      })),
+      eventContent: (info) => {
+        const motivo = info.event.extendedProps.motivo;
+        const isMonth = info.view.type === 'dayGridMonth';
+        if (isMonth) {
+          return { html: `<div style="display:flex;align-items:center;gap:3px;padding:2px 4px;font-size:9px;font-weight:600;overflow:hidden;"><span style="font-weight:500;opacity:0.8;flex-shrink:0;">${info.timeText}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${info.event.title}</span></div>` };
+        }
+        return { html: `<div class="fc-event-custom-content"><div class="fc-event-time-row"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span style="font-size:6px;opacity:0.7;">${info.timeText}</span></div><div class="fc-event-title-custom">${info.event.title}</div>${motivo ? `<div class="fc-event-motivo">${motivo}</div>` : ''}</div>` };
+      }
+    });
+    overviewInstance.render();
+    window.overviewInstance = overviewInstance;
+    if (window.__applyScale) window.__applyScale();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    buildMiniCalendar();
+    buildUpcomingList();
+    initializeCalendar();
+  });
+
+  /* ════════════════════════════════════════
+     DEMO TOUR ANIMATION
+  ════════════════════════════════════════ */
+
+  (function injectTourCSS() {
+    const s = document.createElement('style');
+    s.textContent = `
+      @keyframes tourCardIn {
+        from { opacity:0; transform: translateY(18px) scale(0.96); }
+        to   { opacity:1; transform: translateY(0) scale(1); }
+      }
+      @keyframes tourFadeIn {
+        from { opacity:0; transform: translateY(10px); }
+        to   { opacity:1; transform: translateY(0); }
+      }
+      @keyframes tourSlideLeft {
+        from { opacity:0; transform: translateX(-16px); }
+        to   { opacity:1; transform: translateX(0); }
+      }
+      @keyframes waBounceIn {
+        0%   { opacity:0; transform: translateY(30px) scale(0.88); }
+        65%  { opacity:1; transform: translateY(-4px) scale(1.02); }
+        100% { opacity:1; transform: translateY(0) scale(1); }
+      }
+      @keyframes waMsgIn {
+        from { opacity:0; transform: translateX(20px) scale(0.95); }
+        to   { opacity:1; transform: translateX(0) scale(1); }
+      }
+      @keyframes waTick {
+        from { opacity:0; transform: scale(0.5); }
+        to   { opacity:1; transform: scale(1); }
+      }
+      .t-card { animation: tourCardIn  0.45s cubic-bezier(0.22,1,0.36,1) both; }
+      .t-fade { animation: tourFadeIn  0.4s  ease both; }
+      .t-left { animation: tourSlideLeft 0.4s ease both; }
+      .t-hide { opacity: 0 !important; animation: none !important; }
+
+      /* ── shared overlay backdrop ── */
+      .tour-overlay {
+        position: absolute; inset: 0;
+        background: rgba(0,0,0,0.32);
+        display: flex; align-items: center; justify-content: center;
+        z-index: 400;
+        opacity: 0; pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .tour-overlay.vis { opacity:1; pointer-events:all; }
+
+      /* ── appointment detail card (shared) ── */
+      .tour-apt-card {
+        position: relative;
+        background: #fff; border-radius: 14px;
+        padding: 16px 18px 14px; width: 230px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+        transform: scale(0.86) translateY(12px); opacity:0;
+        transition: transform 0.38s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+      }
+      .tour-overlay.vis .tour-apt-card { transform: scale(1) translateY(0); opacity:1; }
+      .tapt-x { position:absolute; top:10px; right:12px; font-size:13px; color:#9CA3AF; background:none; border:none; }
+      .tapt-name  { font-size:14px; font-weight:700; color:#111827; margin-bottom:5px; }
+      .tapt-badge {
+        display:inline-flex; align-items:center; gap:4px;
+        padding:2px 9px; border-radius:20px; font-size:8px; font-weight:600; margin-bottom:10px;
+      }
+      .tapt-badge.confirmed { background:#F0FDF4; color:#15803D; }
+      .tapt-badge.pending   { background:#FFF7ED; color:#F97316; }
+      .tapt-row { display:flex; gap:8px; font-size:8px; color:#374151; margin-bottom:5px; }
+      .tapt-lbl { color:#9CA3AF; min-width:44px; flex-shrink:0; }
+      .tapt-val { font-weight:500; }
+      .tapt-hr  { border:none; border-top:1px solid #F3F4F6; margin:9px 0 8px; }
+      .tapt-actions { display:flex; gap:6px; }
+      .tapt-btn {
+        flex:1; padding:6px 0; border-radius:8px; border:none;
+        font-size:8px; font-weight:600; transition: filter 0.15s;
+      }
+      .tapt-btn.rep { background:#F3F4F6; color:#374151; }
+      .tapt-btn.den { background:#FEF2F2; color:#EF4444; }
+      .tapt-btn.acc { background:#F97316; color:#fff; }
+      .tapt-btn.cls { background:#F3F4F6; color:#374151; }
+      .tapt-btn.active-glow { filter: brightness(1.1); box-shadow: 0 0 0 3px rgba(249,115,22,0.35); }
+
+      /* ── WhatsApp popup ── */
+      .wa-popup {
+        position: absolute; bottom: 18px; right: 14px;
+        width: 200px;
+        background: #fff; border-radius: 14px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+        overflow: hidden;
+        opacity:0; pointer-events:none;
+        animation: none;
+        z-index: 500;
+      }
+      .wa-popup.pop-in {
+        animation: waBounceIn 0.5s cubic-bezier(0.22,1,0.36,1) both;
+        opacity:1;
+      }
+      .wa-header {
+        background: #075E54; padding: 8px 10px;
+        display:flex; align-items:center; gap:7px;
+      }
+      .wa-avatar {
+        width:22px; height:22px; border-radius:50%;
+        background:#25D366; display:flex; align-items:center; justify-content:center;
+        font-size:10px; font-weight:700; color:#fff; flex-shrink:0;
+      }
+      .wa-contact-name { font-size:8px; font-weight:600; color:#fff; }
+      .wa-contact-sub  { font-size:6px; color:rgba(255,255,255,0.7); margin-top:1px; }
+      .wa-body { background:#ECE5DD; padding:8px 8px 10px; min-height:60px; }
+      .wa-bubble {
+        background:#DCF8C6; border-radius:8px 8px 2px 8px;
+        padding:6px 8px 14px; font-size:7px; color:#111;
+        position:relative; line-height:1.5;
+        margin-left:auto; max-width:90%;
+        opacity:0;
+      }
+      .wa-bubble.msg-in { animation: waMsgIn 0.35s ease 0.25s both; }
+      .wa-time {
+        position:absolute; bottom:4px; right:7px;
+        font-size:6px; color:#6B7280;
+        display:flex; align-items:center; gap:3px;
+      }
+      .wa-ticks {
+        display:inline-flex; gap:0;
+        opacity:0;
+      }
+      .wa-ticks.show { animation: waTick 0.3s ease 0.7s both; }
+      .wa-ticks svg { width:10px; height:10px; }
+
+      /* Notas chat fix */
+      #notas-page { overflow: hidden; }
+      #notas-page .notas-page { display:flex; flex-direction:column; height:100%; overflow:hidden; padding-bottom:0; }
+      #notas-page .chat-container { flex:1; min-height:0; display:flex; flex-direction:column; overflow:hidden; border-radius:8px 8px 0 0; }
+      #notas-page .chat-messages  { flex:1; min-height:0; overflow-y:auto; }
+      #notas-page .chat-input-bar { flex-shrink:0; }
+    `;
+    document.head.appendChild(s);
+  })();
+
+  /* ── Inject overlay HTML into a page ── */
+  function makeOverlay(id) {
+    const d = document.createElement('div');
+    d.id = id; d.className = 'tour-overlay';
+    return d;
+  }
+
+  function makeAptCard(name, badgeCls, badgeLabel, rows, btns) {
+    return `
+      <div class="tour-apt-card">
+        <button class="tapt-x">✕</button>
+        <div class="tapt-name">${name}</div>
+        <div class="tapt-badge ${badgeCls}">
+          <span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span>
+          ${badgeLabel}
+        </div>
+        ${rows.map(r=>`<div class="tapt-row"><span class="tapt-lbl">${r[0]}</span><span class="tapt-val">${r[1]}</span></div>`).join('')}
+        <div class="tapt-hr"></div>
+        <div class="tapt-actions">
+          ${btns.map(b=>`<button class="tapt-btn ${b.cls}" id="${b.id||''}">${b.label}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function makeWA(avatarLetter, contactName, message, timeStr) {
+    return `
+      <div class="wa-popup" id="wa-popup">
+        <div class="wa-header">
+          <div class="wa-avatar">${avatarLetter}</div>
+          <div><div class="wa-contact-name">${contactName}</div><div class="wa-contact-sub">WhatsApp</div></div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-bubble" id="wa-bubble">
+            ${message}
+            <div class="wa-time">
+              ${timeStr}
+              <span class="wa-ticks" id="wa-ticks">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4FC3F7" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#4FC3F7" stroke-width="2.5" style="margin-left:-6px"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ── Inject all overlays into .content so position:relative + inset:0 works ── */
+  (function injectOverlays() {
+    const root = document.querySelector('.content');
+
+    // Dashboard: Andrea Duarte — confirm
+    const dashOv = makeOverlay('tdash-ov');
+    dashOv.innerHTML = makeAptCard(
+      'Andrea Duarte',
+      'pending', 'Pendiente',
+      [['Contacto:','504 9311-2244'],['Inicia:','Mié, 6 de Mayo — 10:00 AM'],['Finaliza:','Mié, 6 de Mayo — 12:00 PM'],['Motivo:','Revisión periódica']],
+      [{label:'↺ Reprogramar',cls:'rep'},{label:'✕ Denegar',cls:'den'},{label:'✓ Confirmar',cls:'acc',id:'dash-confirm-btn'}]
+    );
+    dashOv.insertAdjacentHTML('beforeend', makeWA('A','Andrea Duarte',
+      'Hola Andrea 👋 Tu cita ha sido <b>confirmada</b> para el Miércoles 6 de Mayo a las 10:00 AM. ¡Te esperamos! 🦷',
+      '10:14 AM'));
+    root.appendChild(dashOv);
+
+    // Pendientes: Juan García — reschedule
+    const pendOv = makeOverlay('tpend-ov');
+    pendOv.innerHTML = makeAptCard(
+      'Juan García',
+      'pending', 'Pendiente',
+      [['Contacto:','+504 9999-0001'],['Inicia:','Dom, 3 de Mayo — 10:30 AM'],['Finaliza:','Dom, 3 de Mayo — 11:00 AM'],['Motivo:','Extracción de muela']],
+      [{label:'↺ Reprogramar',cls:'rep',id:'pend-reschedule-btn'},{label:'✕ Denegar',cls:'den'},{label:'✓ Confirmar',cls:'acc'}]
+    );
+    pendOv.insertAdjacentHTML('beforeend', makeWA('J','Juan García',
+      'Hola Juan 👋 Tu cita del Domingo 3 de Mayo ha sido <b>reprogramada</b>. Te contactaremos para acordar la nueva fecha. Disculpa los inconvenientes 🙏',
+      '10:32 AM'));
+    root.appendChild(pendOv);
+  })();
+
+  /* ── Helpers ── */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  function tourNav(pageKey) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('[data-page]').forEach(b => b.classList.remove('active'));
+    const pg = document.getElementById(`${pageKey}-page`);
+    const bt = document.querySelector(`[data-page="${pageKey}"]`);
+    if (pg) pg.classList.add('active');
+    if (bt) bt.classList.add('active');
+    if (pageKey === 'overview') setTimeout(() => initializeOverviewCalendar(), 120);
+    if (pageKey === 'notas') {
+      const msgs = document.querySelector('.chat-messages');
+      if (msgs) setTimeout(() => msgs.scrollTop = msgs.scrollHeight, 80);
+    }
+    // After becoming visible, force FullCalendar to re-measure
+    // so expandRows fills the actual available height (it
+    // mismeasures when initialised on a hidden page).
+    if (pageKey === 'dashboard' || pageKey === 'overview') {
+      setTimeout(() => { if (window.__applyScale) window.__applyScale(); }, 60);
+      setTimeout(() => { if (window.__applyScale) window.__applyScale(); }, 250);
+    }
+  }
+
+  function stagger(selector, cls, step = 90, base = 0) {
+    const ANIMS = {
+      't-card': { name:'tourCardIn',   dur:'0.45s', ease:'cubic-bezier(0.22,1,0.36,1)' },
+      't-fade': { name:'tourFadeIn',   dur:'0.4s',  ease:'ease' },
+      't-left': { name:'tourSlideLeft',dur:'0.4s',  ease:'ease' },
+    };
+    const a = ANIMS[cls];
+    if (!a) return;
+    const els = Array.from(document.querySelectorAll(selector));
+    // Step 1: hide all instantly via class (no flash)
+    els.forEach(el => { el.classList.add('t-hide'); el.style.animation = ''; });
+    // Step 2: next frame — assign animations with delays, then remove t-hide
+    requestAnimationFrame(() => {
+      els.forEach((el, i) => {
+        el.style.animationName            = a.name;
+        el.style.animationDuration        = a.dur;
+        el.style.animationTimingFunction  = a.ease;
+        el.style.animationFillMode        = 'both';
+        el.style.animationDelay           = `${base + i * step}ms`;
+        el.classList.remove('t-hide');
+      });
+    });
+  }
+
+  async function showWA(ovId) {
+    const ov = document.getElementById(ovId);
+    const wa = ov.querySelector('.wa-popup');
+    const bubble = ov.querySelector('#wa-bubble');
+    const ticks  = ov.querySelector('#wa-ticks');
+    wa.classList.remove('pop-in');
+    bubble.classList.remove('msg-in');
+    if (ticks) ticks.classList.remove('show');
+    void wa.offsetWidth;
+    wa.classList.add('pop-in');
+    bubble.classList.add('msg-in');
+    await wait(800);
+    if (ticks) ticks.classList.add('show');
+  }
+
+  async function hideWA(ovId) {
+    const ov = document.getElementById(ovId);
+    const wa = ov.querySelector('.wa-popup');
+    wa.style.transition = 'opacity 0.3s ease';
+    wa.style.opacity = '0';
+    await wait(350);
+    wa.style.transition = '';
+    wa.style.opacity = '';
+    wa.classList.remove('pop-in');
+  }
+
+  function highlightBtn(id) {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.add('active-glow');
+  }
+  function unhighlightBtn(id) {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.remove('active-glow');
+  }
+
+  /* ── Tour sequence ── */
+  async function runDemoTour() {
+    await wait(300);
+
+    /* ─── 1. DASHBOARD ─── */
+    tourNav('dashboard');
+    stagger('#dashboard-page .upcoming-item', 't-left', 40, 0);
+    stagger('#dashboard-page .metric-card', 't-card', 35, 100);
+    await wait(1800);
+
+    // Open Andrea Duarte detail
+    const dashOv = document.getElementById('tdash-ov');
+    dashOv.classList.add('vis');
+    await wait(800);
+
+    // Auto-update badge and show WhatsApp (no interaction)
+    const dashBadge = dashOv.querySelector('.tapt-badge');
+    if (dashBadge) {
+      dashBadge.className = 'tapt-badge confirmed';
+      dashBadge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> Confirmado';
+    }
+    const dashConfBtn = document.getElementById('dash-confirm-btn');
+    if (dashConfBtn) { dashConfBtn.style.background = '#16A34A'; dashConfBtn.textContent = '✓ Confirmado'; }
+    await wait(200);
+    await showWA('tdash-ov');
+    await wait(1300);
+
+    // Close
+    await hideWA('tdash-ov');
+    dashOv.classList.remove('vis');
+    if (dashBadge) { dashBadge.className = 'tapt-badge pending'; dashBadge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> Pendiente'; }
+    if (dashConfBtn) { dashConfBtn.style.background = ''; dashConfBtn.textContent = '✓ Confirmar'; }
+    await wait(600);
+
+    /* ─── 2. PENDIENTES ─── */
+    tourNav('pendientes');
+    stagger('#pendientes-page .pending-card', 't-card', 50, 0);
+    await wait(1600);
+
+    // Open Juan García detail
+    const pendOv = document.getElementById('tpend-ov');
+    pendOv.classList.add('vis');
+    await wait(800);
+
+    // Auto-update and show WhatsApp (no interaction)
+    const pendRescBtn = document.getElementById('pend-reschedule-btn');
+    if (pendRescBtn) { pendRescBtn.style.background = '#DBEAFE'; pendRescBtn.style.color = '#1D4ED8'; pendRescBtn.textContent = '↺ Reprogramando…'; }
+    const pendBadge = pendOv.querySelector('.tapt-badge');
+    if (pendBadge) {
+      pendBadge.className = 'tapt-badge';
+      pendBadge.style.background = '#EFF6FF'; pendBadge.style.color = '#1D4ED8';
+      pendBadge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> Reprogramando';
+    }
+    await wait(200);
+    await showWA('tpend-ov');
+    await wait(1300);
+
+    // Close
+    await hideWA('tpend-ov');
+    pendOv.classList.remove('vis');
+    if (pendRescBtn) { pendRescBtn.style.background = ''; pendRescBtn.style.color = ''; pendRescBtn.textContent = '↺ Reprogramar'; }
+    if (pendBadge) { pendBadge.className = 'tapt-badge pending'; pendBadge.style.background = ''; pendBadge.style.color = ''; pendBadge.innerHTML = '<span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;"></span> Pendiente'; }
+    await wait(600);
+
+    /* ─── 3. NOTAS ─── */
+    tourNav('notas');
+    stagger('#notas-page .notas-header',      't-fade',  0,   0);
+    stagger('#notas-page .chat-date-divider', 't-fade',  0,  50);
+    stagger('#notas-page .chat-msg',          't-card', 50, 100);
+    await wait(1800);
+
+    /* ─── 4. VISTA GENERAL ─── */
+    tourNav('overview');
+    stagger('#overview-page .member-chip',            't-left', 40,   0);
+    stagger('#overview-page .overview-calendar-wrap', 't-fade',  0, 150);
+    await wait(1800);
+
+    /* ─── 5. EQUIPO ─── */
+    tourNav('equipo');
+    stagger('#equipo-page .equipo-header', 't-fade',  0,   0);
+    stagger('#equipo-page .team-card',     't-card', 50,  50);
+    await wait(1800);
+
+    /* ─── Loop ─── */
+    runDemoTour();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    runDemoTour();
+  });
+</script>
+</body>
+</html>

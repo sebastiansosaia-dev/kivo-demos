@@ -1,0 +1,3017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kivo – Dashboard 585</title>
+<link rel="icon" type="image/png" href="../kivo-app/public/sombrilla_sin_fondo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+/* ─── Reset & Base ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:        #10B981;
+  --primary-light:  #34D399;
+  --primary-dim:    rgba(16,185,129,0.12);
+  --blue:           #2563EB;
+  --blue-dim:       rgba(37,99,235,0.15);
+  --amber:          #F59E0B;
+  --red:            #EF4444;
+
+  --text-primary:   #0F172A;
+  --text-secondary: #475569;
+  --text-muted:     #94A3B8;
+
+  --slate-50:  #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+
+  --card-bg:    rgba(255,255,255,0.82);
+  --card-border:rgba(255,255,255,0.7);
+
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 4px 16px rgba(15,23,42,0.08), 0 2px 6px rgba(15,23,42,0.04);
+
+  --ease-out: cubic-bezier(0.16,1,0.3,1);
+  --radius:   8px;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  color: var(--text-primary);
+  background: #f0f9ff;
+}
+
+/* ─── Animated Background ──────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(-45deg, #ffffff, #f0f9ff, #f1f5f9, #ecfdf5, #f0f9ff, #ffffff);
+  background-size: 400% 400%;
+  animation: moveGradient 15s ease infinite;
+  z-index: 0;
+}
+
+@keyframes moveGradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ─── Scale Wrapper ────────────────────────────────── */
+.scale-wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* ─── Layout Shell ─────────────────────────────────── */
+.shell {
+  position: relative;
+  width: 585px;
+  height: 488px;
+  display: flex;
+  transform-origin: center center;
+  flex-shrink: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ─── Sidebar ──────────────────────────────────────── */
+.sidebar {
+  width: 46px;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 999px;
+  margin: 6px 0px 6px 7px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 6px;
+  opacity: 0;
+  transform: translateX(-10px);
+  animation: slideInLeft 0.6s var(--ease-out) 0.05s forwards;
+  box-shadow: 0 4px 16px rgba(15,23,42,0.08);
+}
+
+@keyframes slideInLeft {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 0 5px;
+  border-bottom: 1px solid rgba(255,255,255,0.5);
+  margin-bottom: 5px;
+}
+
+.sidebar-logo img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.sidebar-logo svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  transition: all 0.18s ease;
+}
+
+.nav-item.active {
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+
+.nav-item svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  stroke-width: 2;
+  stroke: currentColor;
+  fill: none;
+}
+
+.nav-item i {
+  width: 13px;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-footer {
+  padding: 4px 0 0;
+  border-top: 1px solid rgba(255,255,255,0.5);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.sidebar-avatar {
+  width: 20px;
+  height: 20px;
+  background: var(--primary-dim);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6px;
+  font-weight: 700;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.sidebar-user-info,
+.sidebar-user-name,
+.sidebar-user-role,
+.sidebar-logo-text { display: none; }
+
+/* ─── Main Content ─────────────────────────────────── */
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Topbar ───────────────────────────────────────── */
+.topbar {
+  height: auto;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 14px 2px;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeIn 0.5s var(--ease-out) 0.1s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.topbar-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar-date {
+  font-size: 8px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.topbar-badge {
+  background: var(--primary-dim);
+  color: var(--primary);
+  font-size: 7px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+/* ─── Page Content ─────────────────────────────────── */
+.page-content {
+  flex: 1;
+  overflow: hidden;
+  padding: 4px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─── Card base ────────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 7px 8px;
+}
+
+.card__title {
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ─── KPI Grid ─────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+
+.kpi-card {
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.85);
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(6px);
+}
+
+.kpi-card.animate { animation: kpiEnter 0.55s var(--ease-out) forwards; }
+.kpi-card:nth-child(1) { animation-delay: 0.15s; }
+.kpi-card:nth-child(2) { animation-delay: 0.23s; }
+.kpi-card:nth-child(3) { animation-delay: 0.31s; }
+.kpi-card:nth-child(4) { animation-delay: 0.39s; }
+
+@keyframes kpiEnter {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.kpi-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.kpi-icon svg {
+  width: 9px;
+  height: 9px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kpi-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.kpi-label {
+  font-size: 5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 1px;
+  white-space: nowrap;
+}
+
+.kpi-value {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.kpi-delta {
+  font-size: 5px;
+  font-weight: 600;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.kpi-delta.up   { color: var(--primary); }
+.kpi-delta.down { color: var(--red); }
+
+.kpi-spark {
+  width: 26px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ─── Chart rows ───────────────────────────────────── */
+.chart-main-row {
+  display: grid;
+  grid-template-columns: 68fr 32fr;
+  gap: 6px;
+  flex: 0 0 148px;
+  min-height: 0;
+}
+
+.chart-bottom-row {
+  display: grid;
+  grid-template-columns: 34fr 34fr 32fr;
+  gap: 6px;
+  flex: 0 0 118px;
+  min-height: 0;
+}
+
+/* ─── Chart cards appear ──────────────────────────── */
+.chart-enter {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(8px);
+}
+.chart-enter.animate {
+  animation: chartEnter 0.65s var(--ease-out) forwards;
+}
+
+@keyframes chartEnter {
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* ─── Main Area Chart ──────────────────────────────── */
+.main-chart-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 7px 5px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.main-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.main-chart-title {
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 6px;
+  font-size: 6px;
+  font-weight: 600;
+}
+.legend-dot {
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  margin-right: 2px;
+  vertical-align: middle;
+}
+
+.chart-area-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ─── Donut Card ───────────────────────────────────── */
+.donut-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.donut-content {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  min-height: 0;
+}
+
+.donut-svg-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  width: 58px;
+  flex-shrink: 0;
+}
+
+.donut-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 6px;
+  padding: 1px 0;
+  line-height: 1.3;
+}
+
+.donut-legend-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.donut-legend-name {
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-size: 6px;
+  flex: 1;
+}
+
+.donut-legend-val {
+  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ─── Bottom Cards ─────────────────────────────────── */
+.balance-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.financial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 6px;
+  flex: 1;
+}
+
+.financial-table td {
+  padding: 1.5px 0;
+  border-bottom: 1px solid var(--slate-100);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.financial-table td:last-child {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 6px;
+}
+
+.financial-table .ft-muted td { color: var(--text-secondary); }
+.financial-table .ft-highlight td { color: var(--primary); font-weight: 700; }
+.financial-table .ft-divider td {
+  padding-top: 2px;
+  border-top: 1px solid var(--slate-200);
+  border-bottom: 1px solid var(--slate-100);
+  font-weight: 700;
+}
+
+.margin-bar-wrap { margin-top: 2px; }
+.margin-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 6px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.margin-bar-label span:last-child {
+  font-weight: 700;
+  font-size: 6px;
+  color: var(--primary);
+}
+.margin-bar-track {
+  height: 4px;
+  background: var(--slate-100);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.margin-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 99px;
+  width: 0;
+  transition: width 1s var(--ease-out) 1.2s;
+}
+
+/* ─── Top Products Bar ─────────────────────────────── */
+.products-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 7px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.bar-chart-area {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  padding-top: 0;
+}
+
+.bar-y-labels {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  padding-top: 1px;
+  width: 13px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 4.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+}
+
+.bar-y-labels span { line-height: 1; }
+
+.bar-svg-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bar-x-labels {
+  display: flex;
+  height: 8px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.bar-x-label {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 4.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+  white-space: nowrap;
+}
+
+/* ─── Stock Alarms ─────────────────────────────────── */
+.stock-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.stock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.stock-title {
+  font-size: 7px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.stock-title svg {
+  width: 6px; height: 6px;
+  stroke: var(--primary);
+  fill: none;
+  stroke-width: 2;
+}
+
+.stock-badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 99px;
+}
+
+.stock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.stock-item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.stock-item-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stock-item-name {
+  font-size: 6px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.stock-item-val { font-size: 6px; font-weight: 600; }
+.stock-item-val.critical { color: var(--red); }
+.stock-item-val.low { color: var(--amber); }
+
+.stock-bar-track {
+  height: 3px;
+  background: var(--slate-100);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.stock-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  width: 0;
+}
+
+.stock-bar-fill.critical { background: var(--red); }
+.stock-bar-fill.low      { background: var(--amber); }
+
+/* ─── Counter animation ────────────────────────────── */
+.count-up { display: inline-block; }
+
+/* ─── Multi-page system ────────────────────────────── */
+.pages-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(28px);
+  transition: opacity 0.32s cubic-bezier(0.16,1,0.3,1), transform 0.32s cubic-bezier(0.16,1,0.3,1);
+}
+.page.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+.page.exit {
+  opacity: 0;
+  transform: translateX(-28px);
+}
+
+/* ─── Ventas page extras ───────────────────────────── */
+.topbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  padding: 2px;
+}
+.topbar-tab {
+  font-size: 7px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.topbar-tab.active {
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+}
+.chart-main-row-v {
+  display: grid;
+  grid-template-columns: 62fr 38fr;
+  gap: 6px;
+  flex: 0 0 178px;
+  min-height: 0;
+}
+.chart-card-v {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.donut-body-v {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+.donut-svg-wrap-v {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  position: relative;
+}
+.donut-center-v {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.donut-cv-val { font-size: 8px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+.donut-cv-lbl { font-size: 4.5px; color: var(--text-muted); font-weight: 500; }
+.donut-legend-v {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  width: 58px;
+  flex-shrink: 0;
+}
+.donut-legend-item-v { display: flex; align-items: center; gap: 3px; font-size: 6px; padding: 1px 0; }
+.donut-dot-v { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+.donut-lname-v { font-size: 6px; color: var(--text-secondary); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.donut-lval-v { font-size: 6px; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+.table-row-v {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  padding: 5px 8px 6px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.table-header-v {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+.table-search-v {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--slate-100);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 6px;
+  color: var(--text-muted);
+}
+.table-search-v svg { width: 7px; height: 7px; stroke: var(--text-muted); stroke-width: 2; fill: none; }
+.data-table-v { width: 100%; border-collapse: collapse; }
+.data-table-v thead th {
+  font-size: 5px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 0 3px 3px; text-align: left;
+  border-bottom: 1px solid var(--slate-200);
+}
+.data-table-v tbody tr { border-bottom: 1px solid rgba(241,245,249,0.7); }
+.data-table-v tbody tr:last-child { border-bottom: none; }
+.data-table-v tbody td { font-size: 6px; color: var(--text-secondary); padding: 3px; white-space: nowrap; }
+.data-table-v tbody td.bold { font-weight: 600; color: var(--text-primary); }
+.data-table-v tbody td.green { color: var(--primary); font-weight: 600; }
+.data-table-v tbody td.profit { color: var(--blue); font-weight: 600; }
+
+/* ─── Inventario page ──────────────────────────────── */
+.inv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex-shrink: 0;
+}
+.inv-kpi-sub { font-size: 6px; font-weight: 500; color: var(--text-muted); }
+.inv-kpi-sub.red { color: var(--red); font-weight: 600; }
+
+.inv-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.inv-filter-btn {
+  font-size: 7px; font-weight: 500; color: var(--text-secondary);
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--card-border);
+  border-radius: 5px;
+  padding: 3px 9px;
+}
+.inv-filter-btn.active {
+  background: var(--text-primary);
+  color: white;
+  border-color: var(--text-primary);
+  font-weight: 600;
+}
+
+.inv-table-wrap {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  padding: 5px 8px 6px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.inv-table-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px; flex-shrink: 0;
+}
+.inv-search {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--slate-100); border-radius: 5px;
+  padding: 2px 6px; font-size: 6px; color: var(--text-muted);
+}
+.inv-search svg { width: 7px; height: 7px; stroke: var(--text-muted); stroke-width: 2; fill: none; }
+
+.inv-table { width: 100%; border-collapse: collapse; }
+.inv-table thead th {
+  font-size: 5px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 0 4px 3px; text-align: left;
+  border-bottom: 1px solid var(--slate-200);
+}
+.inv-table tbody tr { border-bottom: 1px solid rgba(241,245,249,0.7); }
+.inv-table tbody tr:last-child { border-bottom: none; }
+.inv-table tbody td { font-size: 6.5px; color: var(--text-secondary); padding: 3px 4px; white-space: nowrap; }
+.inv-table tbody td.bold { font-weight: 600; color: var(--text-primary); }
+
+.inv-bar-wrap { display: flex; align-items: center; gap: 3px; }
+.inv-bar-track { width: 42px; height: 3px; background: var(--slate-200); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+.inv-bar-fill { height: 100%; border-radius: 99px; }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 2.5px;
+  font-size: 6px; font-weight: 600; padding: 2px 6px; border-radius: 99px;
+}
+.status-pill::before { content:''; width:4px; height:4px; border-radius:50%; flex-shrink:0; }
+.status-pill.critico  { background: rgba(239,68,68,0.12);  color: var(--red);    border: 1px solid rgba(239,68,68,0.2); }
+.status-pill.critico::before  { background: var(--red); }
+.status-pill.bajo     { background: rgba(245,158,11,0.12); color: var(--amber);  border: 1px solid rgba(245,158,11,0.2); }
+.status-pill.bajo::before     { background: var(--amber); }
+.status-pill.optimo   { background: rgba(16,185,129,0.12); color: var(--primary); border: 1px solid rgba(16,185,129,0.2); }
+.status-pill.optimo::before   { background: var(--primary); }
+
+/* ─── Finanzas page ────────────────────────────────── */
+.fin-tabs {
+  display: flex; align-items: center; gap: 2px;
+  background: rgba(255,255,255,0.6); border: 1px solid var(--card-border);
+  border-radius: 6px; padding: 2px;
+}
+.fin-tab { font-size: 7px; font-weight: 500; color: var(--text-secondary); padding: 2px 7px; border-radius: 4px; }
+.fin-tab.active { background: var(--primary); color: white; font-weight: 600; }
+
+.fin-kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; flex-shrink: 0; }
+
+.fin-chart-row {
+  display: grid; grid-template-columns: 60fr 40fr;
+  gap: 6px; flex: 0 0 165px; min-height: 0;
+}
+.fin-chart-card {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px); padding: 6px 8px;
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+.fin-donut-body { flex: 1; display: flex; align-items: center; gap: 4px; min-height: 0; }
+.fin-donut-wrap {
+  flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; position: relative;
+}
+.fin-legend {
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 2px; width: 62px; flex-shrink: 0;
+}
+.fin-legend-item { display: flex; align-items: center; gap: 3px; font-size: 6px; padding: 1px 0; }
+.fin-legend-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.fin-legend-name { font-size: 6px; color: var(--text-secondary); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fin-legend-val { font-size: 6px; font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+
+.fin-table-wrap {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px); padding: 5px 8px 6px;
+  flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+}
+.fin-table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; flex-shrink: 0; }
+.fin-search {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--slate-100); border-radius: 5px; padding: 2px 6px; font-size: 6px; color: var(--text-muted);
+}
+.fin-search svg { width: 7px; height: 7px; stroke: var(--text-muted); stroke-width: 2; fill: none; }
+.fin-table { width: 100%; border-collapse: collapse; }
+.fin-table thead th {
+  font-size: 5px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 0 3px 3px; text-align: left; border-bottom: 1px solid var(--slate-200);
+}
+.fin-table tbody tr { border-bottom: 1px solid rgba(241,245,249,0.7); }
+.fin-table tbody tr:last-child { border-bottom: none; }
+.fin-table tbody td { font-size: 6px; color: var(--text-secondary); padding: 3px; white-space: nowrap; }
+.fin-table tbody td.bold { font-weight: 600; color: var(--text-primary); }
+.fin-table tbody td.red-val { color: var(--red); font-weight: 600; }
+.tipo-pill { display: inline-flex; align-items: center; font-size: 5.5px; font-weight: 600; padding: 1.5px 5px; border-radius: 99px; }
+.tipo-pill.fijo { background: rgba(37,99,235,0.1); color: var(--blue); border: 1px solid rgba(37,99,235,0.2); }
+.tipo-pill.variable { background: rgba(245,158,11,0.1); color: var(--amber); border: 1px solid rgba(245,158,11,0.2); }
+
+/* ─── Week Bar Row ─────────────────────────────────── */
+.week-row {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 5px 8px 6px;
+  flex: 0 0 105px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: auto;
+}
+
+.week-bars {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 0;
+}
+
+.week-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+.week-bar-track {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.week-bar-fill {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  height: 0;
+  transition: height 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+
+.week-bar-label {
+  font-size: 5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.week-bar-val {
+  font-size: 4.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+</style>
+</head>
+<body>
+<div class="scale-wrapper">
+<div class="shell" id="scaleFrame">
+
+  <!-- ── Sidebar ──────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" style="transform: scaleX(-1); width:22px; height:22px;">
+        <path d="M12 2C6.48 2 2 6.48 2 12H22C22 6.48 17.52 2 12 2Z" fill="#10B981"/>
+        <path d="M12 12V19C12 20.1 11.1 21 10 21C8.9 21 8 20.1 8 19" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active"><i data-lucide="layout-dashboard"></i></div>
+      <div class="nav-item"><i data-lucide="shopping-cart"></i></div>
+      <div class="nav-item"><i data-lucide="package"></i></div>
+      <div class="nav-item"><i data-lucide="factory"></i></div>
+      <div class="nav-item"><i data-lucide="wallet"></i></div>
+      <div class="nav-item"><i data-lucide="shopping-bag"></i></div>
+      <div class="nav-item"><i data-lucide="users"></i></div>
+      <div class="nav-item"><i data-lucide="truck"></i></div>
+      <div class="nav-item"><i data-lucide="building-2"></i></div>
+      <div class="nav-item"><i data-lucide="settings"></i></div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">SE</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────── -->
+  <div class="main">
+  <div class="pages-container">
+
+  <!-- ══ PAGE INICIO ══════════════════════════════ -->
+  <div class="page active" id="page-inicio">
+    <header class="topbar">
+      <span class="topbar-title">Inicio</span>
+      <div class="topbar-right">
+        <span class="topbar-date">Mayo 2025</span>
+        <span class="topbar-badge">En línea</span>
+      </div>
+    </header>
+
+    <!-- Page -->
+    <div class="page-content">
+
+      <!-- ── Row 1: KPIs ───────────────────────────── -->
+      <div class="kpi-grid">
+
+        <!-- Ingresos -->
+        <div class="kpi-card animate">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12); color:#10B981">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Ingresos del mes</div>
+            <div class="kpi-value">L. <span class="count-up" data-target="284650">0</span></div>
+            <div class="kpi-delta up">▲ 12.4% vs mes anterior</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 64 32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg0" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 28 L8 22 L16 24 L24 16 L32 18 L40 10 L48 12 L64 4" fill="none" stroke="#10B981" stroke-width="1.5"/>
+            <path d="M0 28 L8 22 L16 24 L24 16 L32 18 L40 10 L48 12 L64 4 L64 32 L0 32Z" fill="url(#sg0)"/>
+          </svg>
+        </div>
+
+        <!-- Utilidad -->
+        <div class="kpi-card animate">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12); color:#10B981">
+            <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Utilidad del mes</div>
+            <div class="kpi-value">L. <span class="count-up" data-target="89320">0</span></div>
+            <div class="kpi-delta up">▲ 8.1% vs mes anterior</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 64 32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 26 L8 20 L16 22 L24 14 L32 17 L40 9 L48 13 L64 5" fill="none" stroke="#10B981" stroke-width="1.5"/>
+            <path d="M0 26 L8 20 L16 22 L24 14 L32 17 L40 9 L48 13 L64 5 L64 32 L0 32Z" fill="url(#sg1)"/>
+          </svg>
+        </div>
+
+        <!-- Margen -->
+        <div class="kpi-card animate">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12); color:#10B981">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Margen</div>
+            <div class="kpi-value"><span class="count-up" data-target="31.4" data-suffix="%">0</span></div>
+            <div class="kpi-delta up">▲ +2.3 pp vs mes anterior</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 64 32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 24 L8 22 L16 20 L24 18 L32 15 L40 12 L48 10 L64 6" fill="none" stroke="#10B981" stroke-width="1.5"/>
+            <path d="M0 24 L8 22 L16 20 L24 18 L32 15 L40 12 L48 10 L64 6 L64 32 L0 32Z" fill="url(#sg2)"/>
+          </svg>
+        </div>
+
+        <!-- Ticket -->
+        <div class="kpi-card animate">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12); color:#10B981">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Ticket promedio</div>
+            <div class="kpi-value">L. <span class="count-up" data-target="1847">0</span></div>
+            <div class="kpi-delta up">▲ 5.6% vs mes anterior</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 64 32" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#10B981" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 28 L8 24 L16 20 L24 22 L32 16 L40 14 L48 11 L64 7" fill="none" stroke="#10B981" stroke-width="1.5"/>
+            <path d="M0 28 L8 24 L16 20 L24 22 L32 16 L40 14 L48 11 L64 7 L64 32 L0 32Z" fill="url(#sg3)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- ── Row 2: Area Chart + Donut ──────────────── -->
+      <div class="chart-main-row">
+
+        <!-- Area Chart -->
+        <div class="main-chart-card chart-enter animate" style="animation-delay:0.4s">
+          <div class="main-chart-header">
+            <span class="main-chart-title">Mes Actual vs Mes Anterior</span>
+            <div class="chart-legend">
+              <span style="color:#64748B"><span class="legend-dot" style="background:#10B981"></span>Mes Actual</span>
+              <span style="color:#64748B"><span class="legend-dot" style="background:#2563EB"></span>Mes Anterior</span>
+            </div>
+          </div>
+          <div class="chart-area-wrap">
+            <svg id="areaChart" width="100%" height="100%" viewBox="0 0 1040 240" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#10B981" stop-opacity="0.55"/>
+                  <stop offset="55%"  stop-color="#10B981" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0.03"/>
+                </linearGradient>
+                <linearGradient id="areaFill2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#2563EB" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#2563EB" stop-opacity="0.02"/>
+                </linearGradient>
+                <filter id="glow1">
+                  <feGaussianBlur stdDeviation="1" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="glow2">
+                  <feGaussianBlur stdDeviation="0.5" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <clipPath id="areaClip">
+                  <rect x="0" y="-50" width="0" height="310" id="areaClipRect"/>
+                </clipPath>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="15"  x2="1040" y2="15"  stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="68"  x2="1040" y2="68"  stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="122" x2="1040" y2="122" stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="0" y1="176" x2="1040" y2="176" stroke="#F1F5F9" stroke-width="1"/>
+              <!-- Y-axis labels -->
+              <text x="2" y="18"  font-size="13" fill="#94A3B8" font-family="Inter" font-weight="500">30k</text>
+              <text x="2" y="70"  font-size="13" fill="#94A3B8" font-family="Inter" font-weight="500">22.5k</text>
+              <text x="2" y="126" font-size="13" fill="#94A3B8" font-family="Inter" font-weight="500">15k</text>
+              <text x="2" y="182" font-size="13" fill="#94A3B8" font-family="Inter" font-weight="500">7.5k</text>
+              <g clip-path="url(#areaClip)">
+                <path id="areaPrev" fill="none" stroke="#2563EB" stroke-width="4" opacity="0.55" filter="url(#glow2)"/>
+                <path id="areaPrevFill" fill="url(#areaFill2)"/>
+                <path id="areaCurr" fill="none" stroke="#10B981" stroke-width="4" filter="url(#glow1)"/>
+                <path id="areaCurrFill" fill="url(#areaFill)"/>
+              </g>
+              <!-- X-axis labels -->
+              <text x="38"   y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">1</text>
+              <text x="174"  y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">5</text>
+              <text x="350"  y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">10</text>
+              <text x="525"  y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">15</text>
+              <text x="700"  y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">20</text>
+              <text x="876"  y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">25</text>
+              <text x="1040" y="228" font-size="13" fill="#94A3B8" font-family="Inter" text-anchor="middle" font-weight="500">31</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Donut Chart -->
+        <div class="donut-card chart-enter animate" style="animation-delay:0.5s">
+          <div class="card__title">Por producto</div>
+          <div class="donut-content">
+            <div class="donut-svg-wrap">
+              <svg id="donutSvg" width="100%" height="100%" viewBox="0 0 220 220" style="max-width:90px;max-height:90px">
+                <defs>
+                  <linearGradient id="dg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10B981"/><stop offset="100%" stop-color="#10B981" stop-opacity="0.65"/></linearGradient>
+                  <linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#2563EB" stop-opacity="0.65"/></linearGradient>
+                  <linearGradient id="dg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0.65"/></linearGradient>
+                  <linearGradient id="dg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.65"/></linearGradient>
+                  <linearGradient id="dg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EF4444"/><stop offset="100%" stop-color="#EF4444" stop-opacity="0.65"/></linearGradient>
+                  <linearGradient id="dg5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EC4899"/><stop offset="100%" stop-color="#EC4899" stop-opacity="0.65"/></linearGradient>
+                </defs>
+                <g id="donutSegments"></g>
+                <circle cx="110" cy="110" r="50" fill="white"/>
+                <text x="110" y="104" text-anchor="middle" font-size="12" fill="#94A3B8" font-family="Inter" font-weight="500">Total</text>
+                <text x="110" y="122" text-anchor="middle" font-size="15" fill="#0F172A" font-family="Inter" font-weight="700">L.284k</text>
+              </svg>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Row 3: Balance + Top Productos + Stock ── -->
+      <div class="chart-bottom-row">
+
+        <!-- Balance Financiero -->
+        <div class="balance-card chart-enter animate" style="animation-delay:0.6s">
+          <div class="card__title">Balance financiero</div>
+          <table class="financial-table">
+            <tbody>
+              <tr>
+                <td>Ingresos por ventas</td>
+                <td style="color:#10B981">L. 284,650.00</td>
+              </tr>
+              <tr class="ft-muted">
+                <td>Costos de ventas</td>
+                <td>L. 142,300.00</td>
+              </tr>
+              <tr class="ft-muted">
+                <td>Gastos operativos</td>
+                <td>L. 53,030.00</td>
+              </tr>
+              <tr class="ft-muted">
+                <td>Total egresos</td>
+                <td>L. 195,330.00</td>
+              </tr>
+              <tr class="ft-divider ft-highlight">
+                <td>Utilidad neta</td>
+                <td>L. 89,320.00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="margin-bar-wrap">
+            <div class="margin-bar-label">
+              <span>Margen de ganancia</span>
+              <span>31.4%</span>
+            </div>
+            <div class="margin-bar-track">
+              <div class="margin-bar-fill" id="marginFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Productos Bar -->
+        <div class="products-card chart-enter animate" style="animation-delay:0.7s">
+          <div class="card__title">Top productos por ingreso</div>
+          <div class="bar-chart-area">
+            <div class="bar-y-labels">
+              <span>60k</span>
+              <span>45k</span>
+              <span>30k</span>
+              <span>15k</span>
+            </div>
+            <div class="bar-svg-wrap">
+              <svg id="barChart" width="100%" height="100%" viewBox="0 0 580 170" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%"   stop-color="#10B981" stop-opacity="1"/>
+                    <stop offset="100%" stop-color="#34D399" stop-opacity="0.85"/>
+                  </linearGradient>
+                </defs>
+                <line x1="0" y1="10"  x2="580" y2="10"  stroke="#E2E8F0" stroke-width="1"/>
+                <line x1="0" y1="60"  x2="580" y2="60"  stroke="#E2E8F0" stroke-width="1"/>
+                <line x1="0" y1="110" x2="580" y2="110" stroke="#E2E8F0" stroke-width="1"/>
+                <line x1="0" y1="160" x2="580" y2="160" stroke="#E2E8F0" stroke-width="1"/>
+                <g id="barGroup"></g>
+              </svg>
+              <div class="bar-x-labels" id="barXLabels"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas de Inventario -->
+        <div class="stock-card chart-enter animate" style="animation-delay:0.8s">
+          <div class="stock-header">
+            <div class="stock-title">Alertas de Inventario</div>
+            <span class="stock-badge">6 Críticos</span>
+          </div>
+          <div class="stock-list" id="stockList"></div>
+        </div>
+
+      </div>
+
+      <!-- ── Row 4: Ventas por día ─────────────────── -->
+      <div class="week-row chart-enter animate" style="animation-delay:0.9s">
+        <div class="card__title">Ventas por día de semana</div>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+
+    </div><!-- /page-content inicio -->
+  </div><!-- /page-inicio -->
+
+  <!-- ══ PAGE VENTAS ══════════════════════════════ -->
+  <div class="page" id="page-ventas">
+    <header class="topbar">
+      <span class="topbar-title">Ventas</span>
+      <div class="topbar-right">
+        <div class="topbar-tabs">
+          <span class="topbar-tab">Semana</span>
+          <span class="topbar-tab">Mes</span>
+          <span class="topbar-tab active">Todo</span>
+        </div>
+        <span class="topbar-badge">En línea</span>
+      </div>
+    </header>
+    <div class="page-content">
+
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card animate" style="transition-delay:0.05s">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12);color:#10B981">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Ingresos</div>
+            <div class="kpi-value">L. <span class="count-up-v" data-target="11" data-suffix="">11.00</span></div>
+            <div class="kpi-delta up">▲ +102.5%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,18 7,15 14,16 21,10 28,12 35,7 44,4" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.1s">
+          <div class="kpi-icon" style="background:rgba(37,99,235,0.12);color:#2563EB">
+            <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Utilidad bruta</div>
+            <div class="kpi-value">L. <span class="count-up-v" data-target="7547" data-suffix="">7,547.00</span></div>
+            <div class="kpi-delta up">▲ +103.3%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,20 7,16 14,17 21,11 28,9 35,5 44,2" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.15s">
+          <div class="kpi-icon" style="background:rgba(139,92,246,0.12);color:#8B5CF6">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Margen</div>
+            <div class="kpi-value"><span class="count-up-v" data-target="702.0" data-float="1" data-suffix="%">702.0%</span></div>
+            <div class="kpi-delta up">▲ +0.2pp</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,16 7,15 14,14 21,13 28,12 35,11 44,10" fill="none" stroke="#8B5CF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.2s">
+          <div class="kpi-icon" style="background:rgba(249,115,22,0.12);color:#F97316">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="14" x2="6.01" y2="14"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Ticket promedio</div>
+            <div class="kpi-value">L. <span class="count-up-v" data-target="38" data-suffix="">38.00</span></div>
+            <div class="kpi-delta up">▲ +28.9%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,19 7,16 14,18 21,13 28,11 35,8 44,5" fill="none" stroke="#F97316" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bar chart + Donut -->
+      <div class="chart-main-row-v">
+        <div class="chart-card-v chart-enter animate" style="animation-delay:0.25s">
+          <div class="card__title">Ventas diarias</div>
+          <div style="flex:1;min-height:0;position:relative;">
+            <svg id="salesBarSvg" style="width:100%;height:100%;overflow:visible;" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+        <div class="chart-card-v chart-enter animate" style="animation-delay:0.3s">
+          <div class="card__title">Por punto de venta</div>
+          <div class="donut-body-v">
+            <div class="donut-svg-wrap-v">
+              <svg id="donutSvgV" width="100%" height="100%" viewBox="0 0 220 220" style="max-width:130px;max-height:130px"></svg>
+              <div class="donut-center-v">
+                <div class="donut-cv-val">1.07k</div>
+                <div class="donut-cv-lbl">total</div>
+              </div>
+            </div>
+            <div class="donut-legend-v" id="donutLegendV"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-row-v chart-enter animate" style="animation-delay:0.35s">
+        <div class="table-header-v">
+          <span class="card__title" style="margin-bottom:0">Detalle de ventas</span>
+          <div class="table-search-v">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Buscar producto o punto...
+          </div>
+        </div>
+        <table class="data-table-v">
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Producto</th><th>Punto de venta</th><th>Cant.</th><th>Precio</th><th>Ingreso</th><th>Costo</th><th>Ganancia</th>
+            </tr>
+          </thead>
+          <tbody id="salesTableBody"></tbody>
+        </table>
+      </div>
+
+    </div><!-- /page-content ventas -->
+  </div><!-- /page-ventas -->
+
+  <!-- ══ PAGE INVENTARIO ══════════════════════════ -->
+  <div class="page" id="page-inventario">
+    <header class="topbar">
+      <span class="topbar-title">Inventario</span>
+      <div class="topbar-right">
+        <span class="topbar-badge">En línea</span>
+      </div>
+    </header>
+    <div class="page-content">
+
+      <!-- KPIs -->
+      <div class="inv-kpi-grid">
+        <div class="kpi-card animate" style="transition-delay:0.05s">
+          <div class="kpi-icon" style="background:rgba(37,99,235,0.12);color:#2563EB">
+            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Productos</div>
+            <div class="kpi-value"><span class="count-up-inv" data-target="26">26</span></div>
+            <div class="inv-kpi-sub">• En catálogo</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,20 8,18 16,20 24,14 32,16 44,12" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.1s">
+          <div class="kpi-icon" style="background:rgba(239,68,68,0.12);color:#EF4444">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Críticos</div>
+            <div class="kpi-value" style="color:var(--red)"><span class="count-up-inv" data-target="4">4</span></div>
+            <div class="inv-kpi-sub red">▼ Atención</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,8 8,10 16,14 24,18 32,20 44,24" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.15s">
+          <div class="kpi-icon" style="background:rgba(245,158,11,0.12);color:#F59E0B">
+            <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Bajos</div>
+            <div class="kpi-value" style="color:var(--amber)"><span class="count-up-inv" data-target="4">4</span></div>
+            <div class="inv-kpi-sub">• —</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,12 8,14 16,12 24,16 32,14 44,18" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Filter row -->
+      <div class="inv-filter-row">
+        <button class="inv-filter-btn active">Todos</button>
+        <button class="inv-filter-btn">Crítico</button>
+        <button class="inv-filter-btn">Bajo</button>
+        <button class="inv-filter-btn">Óptimo</button>
+      </div>
+
+      <!-- Table -->
+      <div class="inv-table-wrap chart-enter animate" style="animation-delay:0.2s">
+        <div class="inv-table-header">
+          <span class="card__title" style="margin-bottom:0">Detalle de Inventario</span>
+          <div class="inv-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Buscar producto...
+          </div>
+        </div>
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Unidad</th>
+              <th>Umbral amarillo</th>
+              <th>Umbral rojo</th>
+              <th>% vs umbral</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="invTableBody"></tbody>
+        </table>
+      </div>
+
+    </div><!-- /page-content inventario -->
+  </div><!-- /page-inventario -->
+
+  <!-- ══ PAGE FINANZAS ════════════════════════════ -->
+  <div class="page" id="page-finanzas">
+    <header class="topbar">
+      <span class="topbar-title">Finanzas</span>
+      <div class="topbar-right">
+        <div class="fin-tabs">
+          <span class="fin-tab active">Gastos</span>
+          <span class="fin-tab">Deudas</span>
+        </div>
+        <svg style="width:10px;height:10px;stroke:var(--text-muted);fill:none;stroke-width:2;flex-shrink:0;" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </div>
+    </header>
+    <div class="page-content">
+
+      <!-- KPIs -->
+      <div class="fin-kpi-grid">
+        <div class="kpi-card animate" style="transition-delay:0.05s">
+          <div class="kpi-icon" style="background:rgba(16,185,129,0.12);color:#10B981">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Utilidad Neta</div>
+            <div class="kpi-value">L. 1,873.00</div>
+            <div class="kpi-delta up">▲ +226.1%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,18 8,16 16,17 24,13 32,11 44,7" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.1s">
+          <div class="kpi-icon" style="background:rgba(239,68,68,0.12);color:#EF4444">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Total Gastos</div>
+            <div class="kpi-value" style="color:var(--red)">L. 733.00</div>
+            <div class="kpi-delta up">▲ +3.7%</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,20 8,18 16,19 24,16 32,15 44,12" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.15s">
+          <div class="kpi-icon" style="background:rgba(245,158,11,0.12);color:#F59E0B">
+            <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="14" x2="6.01" y2="14"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Deuda Pendiente</div>
+            <div class="kpi-value">L. 2,716.00</div>
+            <div class="kpi-delta down">▼ 2 vencidas</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,10 8,12 16,11 24,14 32,16 44,20" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="kpi-card animate" style="transition-delay:0.2s">
+          <div class="kpi-icon" style="background:rgba(139,92,246,0.12);color:#8B5CF6">
+            <svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+          </div>
+          <div class="kpi-main">
+            <div class="kpi-label">Ratio Gasto/Ingreso</div>
+            <div class="kpi-value">155.0%</div>
+            <div class="kpi-delta down">▼ -14.7pp</div>
+          </div>
+          <svg class="kpi-spark" viewBox="0 0 44 24" preserveAspectRatio="none">
+            <polyline points="0,6 8,8 16,10 24,13 32,15 44,18" fill="none" stroke="#8B5CF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Flujo financiero + Donut -->
+      <div class="fin-chart-row">
+        <!-- Line chart -->
+        <div class="fin-chart-card chart-enter animate" style="animation-delay:0.25s">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;flex-shrink:0;">
+            <span class="card__title" style="margin-bottom:0">Flujo financiero (últimos 6 meses)</span>
+          </div>
+          <div class="chart-area-wrap">
+            <svg id="finLineChart" width="100%" height="100%" viewBox="0 0 520 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="finFillIng" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#10B981" stop-opacity="0.45"/>
+                  <stop offset="60%"  stop-color="#10B981" stop-opacity="0.12"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0.02"/>
+                </linearGradient>
+                <linearGradient id="finFillGas" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#EF4444" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#EF4444" stop-opacity="0.02"/>
+                </linearGradient>
+                <linearGradient id="finFillUtil" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#2563EB" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#2563EB" stop-opacity="0.02"/>
+                </linearGradient>
+                <filter id="finGlow1"><feGaussianBlur stdDeviation="1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <filter id="finGlow2"><feGaussianBlur stdDeviation="0.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                <clipPath id="finClip"><rect x="0" y="-10" width="0" height="210" id="finClipRect"/></clipPath>
+              </defs>
+              <!-- grid -->
+              <line x1="36" y1="12"  x2="516" y2="12"  stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="36" y1="52"  x2="516" y2="52"  stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="36" y1="92"  x2="516" y2="92"  stroke="#F1F5F9" stroke-width="1"/>
+              <line x1="36" y1="132" x2="516" y2="132" stroke="#F1F5F9" stroke-width="1"/>
+              <!-- Y labels -->
+              <text x="32" y="16"  text-anchor="end" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">600k</text>
+              <text x="32" y="56"  text-anchor="end" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">450k</text>
+              <text x="32" y="96"  text-anchor="end" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">300k</text>
+              <text x="32" y="136" text-anchor="end" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">150k</text>
+              <!-- X labels -->
+              <text x="36"  y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">Ene</text>
+              <text x="132" y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">Feb</text>
+              <text x="228" y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">Mar</text>
+              <text x="324" y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">Abr</text>
+              <text x="420" y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">May</text>
+              <text x="516" y="168" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Inter" font-weight="500">Jun</text>
+              <g clip-path="url(#finClip)">
+                <!-- gastos fill + line -->
+                <path id="finPathGasFill" fill="url(#finFillGas)"/>
+                <path id="finPathGas"     fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" filter="url(#finGlow2)"/>
+                <!-- utilidad fill + line -->
+                <path id="finPathUtilFill" fill="url(#finFillUtil)"/>
+                <path id="finPathUtil"     fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" filter="url(#finGlow2)"/>
+                <!-- ingresos fill + line (on top) -->
+                <path id="finPathIngFill" fill="url(#finFillIng)"/>
+                <path id="finPathIng"     fill="none" stroke="#10B981" stroke-width="3"   stroke-linecap="round" stroke-linejoin="round" filter="url(#finGlow1)"/>
+              </g>
+            </svg>
+          </div>
+          <!-- Legend -->
+          <div style="display:flex;gap:10px;align-items:center;flex-shrink:0;margin-top:2px;">
+            <span style="font-size:6px;color:#64748B;display:flex;align-items:center;gap:2px;"><span style="width:8px;height:2px;background:#EF4444;border-radius:1px;display:inline-block;"></span>Gastos</span>
+            <span style="font-size:6px;color:#64748B;display:flex;align-items:center;gap:2px;"><span style="width:8px;height:2px;background:#10B981;border-radius:1px;display:inline-block;"></span>Ingresos</span>
+            <span style="font-size:6px;color:#64748B;display:flex;align-items:center;gap:2px;"><span style="width:8px;height:2px;background:#2563EB;border-radius:1px;display:inline-block;"></span>Utilidad</span>
+          </div>
+        </div>
+
+        <!-- Donut Gastos por categoría -->
+        <div class="fin-chart-card chart-enter animate" style="animation-delay:0.3s">
+          <div class="card__title">Gastos por categoría</div>
+          <div class="fin-donut-body">
+            <div class="fin-donut-wrap">
+              <svg id="finDonutSvg" width="100%" height="100%" viewBox="0 0 220 220" style="max-width:120px;max-height:120px"></svg>
+            </div>
+            <div class="fin-legend" id="finDonutLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla Gastos Registrados -->
+      <div class="fin-table-wrap chart-enter animate" style="animation-delay:0.35s">
+        <div class="fin-table-header">
+          <span class="card__title" style="margin-bottom:0">Gastos Registrados</span>
+          <div class="fin-search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Buscar gastos...
+          </div>
+        </div>
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Tipo</th><th>Monto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>25/10/2026</td><td class="bold">Campaña expansión Q4</td><td style="color:#10B981;font-weight:600">Marketing</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 12,500.00</td></tr>
+            <tr><td>17/10/2026</td><td class="bold">Distribución nacional premium</td><td>Transporte</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 13,800.00</td></tr>
+            <tr><td>11/10/2026</td><td class="bold">Operación maquinaria y refrigeración</td><td>Servicios</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 14,200.00</td></tr>
+            <tr><td>07/10/2026</td><td class="bold">Alquiler planta industrial</td><td>Renta</td><td><span class="tipo-pill fijo">Fijo</span></td><td class="red-val">L. 12,000.00</td></tr>
+            <tr><td>02/10/2026</td><td class="bold">Salarios equipo producción</td><td>Salario</td><td><span class="tipo-pill fijo">Fijo</span></td><td class="red-val">L. 28,500.00</td></tr>
+            <tr><td>28/09/2026</td><td class="bold">Transporte distribución zona norte</td><td>Transporte</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 1,200.00</td></tr>
+            <tr><td>20/09/2026</td><td class="bold">Financiamiento banco regional</td><td>Financiero</td><td><span class="tipo-pill fijo">Fijo</span></td><td class="red-val">L. 1,200.00</td></tr>
+            <tr><td>15/09/2026</td><td class="bold">Mantenimiento flota vehículos</td><td>Transporte</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 3,400.00</td></tr>
+            <tr><td>10/09/2026</td><td class="bold">Servicios de agua y energía</td><td>Servicios</td><td><span class="tipo-pill fijo">Fijo</span></td><td class="red-val">L. 2,800.00</td></tr>
+            <tr><td>05/09/2026</td><td class="bold">Publicidad redes sociales</td><td style="color:#10B981;font-weight:600">Marketing</td><td><span class="tipo-pill variable">Variable</span></td><td class="red-val">L. 4,100.00</td></tr>
+            <tr><td>01/09/2026</td><td class="bold">Arrendamiento bodega central</td><td>Renta</td><td><span class="tipo-pill fijo">Fijo</span></td><td class="red-val">L. 7,500.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div><!-- /page-content finanzas -->
+  </div><!-- /page-finanzas -->
+
+  </div><!-- /pages-container -->
+  </div><!-- /main -->
+  <!-- ── AI Assistant Button ──────────────────────── -->
+  <div id="aiBubble" style="
+    position:absolute; bottom:14px; right:14px; z-index:100;
+    width:32px; height:32px; border-radius:10px;
+    background:linear-gradient(135deg,#34D399,#2563EB);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 14px rgba(16,185,129,0.45);
+    opacity:0; transform:scale(0.6);
+    transition:opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+  ">
+    <i data-lucide="sparkles" style="width:16px;height:16px;stroke:white;stroke-width:1.8;fill:rgba(255,255,255,0.15);"></i>
+  </div>
+
+  <!-- ── AI Assistant Panel ──────────────────────── -->
+  <div id="aiPanel" style="
+    position:absolute; bottom:52px; right:10px; z-index:200;
+    width:220px; background:#0F1923;
+    border-radius:14px; overflow:hidden;
+    box-shadow:0 8px 32px rgba(0,0,0,0.35);
+    opacity:0; transform:scale(0.85) translateY(10px); transform-origin:bottom right;
+    transition:opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+    pointer-events:none;
+  ">
+    <!-- Header -->
+    <div style="padding:10px 12px 8px; border-bottom:1px solid rgba(255,255,255,0.07);">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#34D399,#2563EB);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i data-lucide="sparkles" style="width:13px;height:13px;stroke:white;stroke-width:1.8;fill:rgba(255,255,255,0.15);"></i>
+        </div>
+        <div>
+          <div style="font-size:8px;font-weight:700;color:white;letter-spacing:-0.01em;">KIVO Inteligent Assistant</div>
+          <div style="font-size:6px;color:#34D399;font-weight:500;">Analizando en tiempo real</div>
+        </div>
+        <div id="aiClose" style="margin-left:auto;color:rgba(255,255,255,0.4);font-size:10px;line-height:1;">✕</div>
+      </div>
+    </div>
+
+    <!-- Body: menu view -->
+    <div id="aiMenuView" style="padding:10px 10px 6px;">
+      <div style="font-size:7px;color:rgba(255,255,255,0.7);margin-bottom:8px;line-height:1.5;">¡Hola! Soy Kivo AI. Selecciona un área para comenzar a trabajar:</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">
+        <div class="ai-menu-card" id="aiOptPatrimonio">
+          <div style="font-size:14px;margin-bottom:3px;">📊</div>
+          <div style="font-size:6.5px;font-weight:700;color:white;">Gestionar Patrimonio</div>
+          <div style="font-size:5.5px;color:rgba(255,255,255,0.5);margin-top:1px;">Análisis de activos</div>
+        </div>
+        <div class="ai-menu-card" id="aiOptEgresos">
+          <div style="font-size:14px;margin-bottom:3px;">💳</div>
+          <div style="font-size:6.5px;font-weight:700;color:white;">Optimizar Egresos</div>
+          <div style="font-size:5.5px;color:rgba(255,255,255,0.5);margin-top:1px;">Control de costos</div>
+        </div>
+        <div class="ai-menu-card" id="aiOptRiesgos">
+          <div style="font-size:14px;margin-bottom:3px;">🏛️</div>
+          <div style="font-size:6.5px;font-weight:700;color:white;">Controlar Riesgos</div>
+          <div style="font-size:5.5px;color:rgba(255,255,255,0.5);margin-top:1px;">Gestión de pasivos</div>
+        </div>
+        <div class="ai-menu-card active" id="aiOptVentas">
+          <div style="font-size:14px;margin-bottom:3px;">📈</div>
+          <div style="font-size:6.5px;font-weight:700;color:white;">Impulsar Ventas</div>
+          <div style="font-size:5.5px;color:rgba(255,255,255,0.5);margin-top:1px;">Análisis de ingresos</div>
+        </div>
+      </div>
+      <!-- Telegram section -->
+      <div style="background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:8px;padding:7px 8px;">
+        <div style="font-size:6.5px;font-weight:700;color:#34D399;margin-bottom:3px;">💬 Modo Avanzado (Telegram)</div>
+        <div style="font-size:5.5px;color:rgba(255,255,255,0.55);line-height:1.5;margin-bottom:5px;">¿Prefieres usar audios o fotos? Conéctate por Telegram para gestión en movimiento.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;">
+          <span style="font-size:5px;padding:2px 6px;border-radius:99px;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);">🛒 Ventas</span>
+          <span style="font-size:5px;padding:2px 6px;border-radius:99px;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);">📦 Inventario</span>
+          <span style="font-size:5px;padding:2px 6px;border-radius:99px;border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);">🧾 Compras</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body: chat view -->
+    <div id="aiChatView" style="display:none;flex-direction:column;">
+      <!-- Chat header -->
+      <div style="padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:7px;">
+        <div id="aiBackBtn" style="color:rgba(255,255,255,0.5);font-size:9px;">‹</div>
+        <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#34D399,#2563EB);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        </div>
+        <div>
+          <div style="font-size:7px;font-weight:700;color:white;">Lic. Dani Moreno</div>
+          <div style="font-size:5.5px;color:rgba(255,255,255,0.45);">Estratega de Crecimiento</div>
+        </div>
+      </div>
+      <!-- Messages -->
+      <div id="aiMessages" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-height:80px;max-height:130px;overflow:hidden;">
+        <div style="background:rgba(255,255,255,0.07);border-radius:8px 8px 8px 2px;padding:7px 8px;">
+          <div style="font-size:6.5px;color:rgba(255,255,255,0.85);line-height:1.6;">¡Buenas tardes! <strong style="color:white;">Sebastian</strong>, soy <strong style="color:white;">Dani</strong>. Analizo tus oportunidades de crecimiento. Usa los botones de abajo para ver tendencias.</div>
+        </div>
+      </div>
+      <!-- Quick actions -->
+      <div style="padding:4px 10px 6px;display:flex;flex-wrap:wrap;gap:4px;" id="aiQuickActions">
+        <button class="ai-chip">📈 Crecimiento Mensual</button>
+        <button class="ai-chip">🎯 Análisis Pareto</button>
+        <button class="ai-chip">📊 Matriz Eficiencia</button>
+      </div>
+      <!-- Input -->
+      <div style="padding:6px 10px 10px;">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(16,185,129,0.35);border-radius:8px;padding:6px 8px;display:flex;align-items:center;gap:5px;">
+          <div id="aiTypingText" style="flex:1;font-size:6px;color:rgba(255,255,255,0.35);font-style:italic;">Pregunta sobre Impulsar Ventas...</div>
+          <div style="width:18px;height:18px;border-radius:6px;background:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none"><line x1="22" y1="2" x2="11" y2="13" stroke="white" stroke-width="2.5"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="white"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /shell -->
+</div><!-- /scale-wrapper -->
+
+<script>
+/* ══════════════════════════════════════════════════
+   DATOS DEMO
+══════════════════════════════════════════════════ */
+const donutData = [
+  { name: 'Producto A', nameCorto: 'Prod. A', value: 68400,  color: '#10B981', grad: 'dg0' },
+  { name: 'Producto B', nameCorto: 'Prod. B', value: 54200,  color: '#2563EB', grad: 'dg1' },
+  { name: 'Café Org.',  nameCorto: 'Café O.', value: 41800,  color: '#F59E0B', grad: 'dg2' },
+  { name: 'Producto D', nameCorto: 'Prod. D', value: 38600,  color: '#8B5CF6', grad: 'dg3' },
+  { name: 'Producto E', nameCorto: 'Prod. E', value: 28200,  color: '#EF4444', grad: 'dg4' },
+  { name: 'Otros',      nameCorto: 'Otros',   value: 53450,  color: '#EC4899', grad: 'dg5' },
+]
+
+const barData = [
+  { label: 'Pr.A', value: 68400 },
+  { label: 'Pr.B', value: 54200 },
+  { label: 'Café', value: 41800 },
+  { label: 'Pr.D', value: 38600 },
+  { label: 'Pr.E', value: 28200 },
+  { label: 'Pr.F', value: 21500 },
+  { label: 'Pr.G', value: 18900 },
+  { label: 'Otros', value: 13050 },
+]
+
+const stockData = [
+  { name: 'Harina Integral',  stock: 4,  min: 20, status: 'critical' },
+  { name: 'Café Premium 1kg', stock: 6,  min: 15, status: 'critical' },
+  { name: 'Azúcar Morena',    stock: 9,  min: 25, status: 'critical' },
+  { name: 'Leche Entera',     stock: 3,  min: 30, status: 'critical' },
+  { name: 'Mantequilla',      stock: 5,  min: 18, status: 'critical' },
+  { name: 'Levadura Seca',    stock: 2,  min: 10, status: 'critical' },
+  { name: 'Aceite de Oliva',  stock: 12, min: 20, status: 'low' },
+  { name: 'Sal Marina',       stock: 15, min: 20, status: 'low' },
+]
+
+/* ══════════════════════════════════════════════════
+   DONUT CHART
+══════════════════════════════════════════════════ */
+function buildDonut() {
+  const cx = 110, cy = 110, outer = 98, inner = 58, gap = 4
+  const total = donutData.reduce((s, d) => s + d.value, 0)
+  const svgG  = document.getElementById('donutSegments')
+  const legend = document.getElementById('donutLegend')
+  let startAngle = -Math.PI / 2
+  const TWO_PI = Math.PI * 2
+
+  donutData.forEach((d, i) => {
+    const fraction = d.value / total
+    const sweep = fraction * TWO_PI - (gap * Math.PI / 180)
+    const x1o = cx + outer * Math.cos(startAngle)
+    const y1o = cy + outer * Math.sin(startAngle)
+    const x2o = cx + outer * Math.cos(startAngle + sweep)
+    const y2o = cy + outer * Math.sin(startAngle + sweep)
+    const x1i = cx + inner * Math.cos(startAngle + sweep)
+    const y1i = cy + inner * Math.sin(startAngle + sweep)
+    const x2i = cx + inner * Math.cos(startAngle)
+    const y2i = cy + inner * Math.sin(startAngle)
+    const large = sweep > Math.PI ? 1 : 0
+    const pathD = `M ${x1o} ${y1o} A ${outer} ${outer} 0 ${large} 1 ${x2o} ${y2o}
+                   L ${x1i} ${y1i} A ${inner} ${inner} 0 ${large} 0 ${x2i} ${y2i} Z`
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', pathD)
+    path.setAttribute('fill', `url(#${d.grad})`)
+    path.setAttribute('opacity', '0')
+    path.style.transition = `opacity 0.4s ease ${0.5 + i * 0.08}s, transform 0.4s ease ${0.5 + i * 0.08}s`
+    path.style.transformOrigin = `${cx}px ${cy}px`
+    path.style.transform = 'scale(0.7)'
+    svgG.appendChild(path)
+    setTimeout(() => { path.setAttribute('opacity','1'); path.style.transform = 'scale(1)' }, 50)
+    startAngle += fraction * TWO_PI
+
+    const fmt = v => 'L.' + (v >= 1000 ? (v/1000).toFixed(0)+'k' : v)
+    legend.innerHTML += `
+      <div class="donut-legend-item">
+        <span class="donut-legend-dot" style="background:${d.color}"></span>
+        <span class="donut-legend-name">${d.nameCorto}</span>
+        <span class="donut-legend-val">${fmt(d.value)}</span>
+      </div>`
+  })
+}
+
+/* ══════════════════════════════════════════════════
+   BAR CHART
+══════════════════════════════════════════════════ */
+function buildBars() {
+  const g = document.getElementById('barGroup')
+  const xContainer = document.getElementById('barXLabels')
+  const maxVal = 70000, chartH = 160, chartW = 580, startX = 0
+  const barW = 48
+  const spacing = (chartW - barW * barData.length) / (barData.length + 1)
+
+  barData.forEach((d, i) => {
+    const x = startX + spacing + i * (barW + spacing)
+    const fullH = (d.value / maxVal) * chartH
+    const y = chartH - fullH + 10
+    const rx = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    rx.setAttribute('x', x)
+    rx.setAttribute('y', chartH + 10)
+    rx.setAttribute('width', barW)
+    rx.setAttribute('height', 0)
+    rx.setAttribute('fill', 'url(#barGrad)')
+    rx.setAttribute('ry', '6')
+    rx.dataset.finalY = y
+    rx.dataset.finalH = fullH
+    g.appendChild(rx)
+    const lbl = document.createElement('span')
+    lbl.className = 'bar-x-label'
+    lbl.textContent = d.label
+    lbl.style.left = ((x + barW / 2) / chartW * 100) + '%'
+    xContainer.appendChild(lbl)
+    setTimeout(() => {
+      rx.style.transition = `y 0.8s cubic-bezier(0.16,1,0.3,1) ${0.7 + i * 0.07}s, height 0.8s cubic-bezier(0.16,1,0.3,1) ${0.7 + i * 0.07}s`
+      rx.setAttribute('y', y)
+      rx.setAttribute('height', fullH)
+    }, 50)
+  })
+}
+
+/* ══════════════════════════════════════════════════
+   STOCK BARS
+══════════════════════════════════════════════════ */
+function buildStock() {
+  const list = document.getElementById('stockList')
+  stockData.forEach((item, i) => {
+    list.innerHTML += `
+      <div class="stock-item-row">
+        <div class="stock-item-info">
+          <span class="stock-item-name">${item.name}</span>
+          <span class="stock-item-val ${item.status}">${item.stock} / ${item.min} ud</span>
+        </div>
+        <div class="stock-bar-track">
+          <div class="stock-bar-fill ${item.status}" id="sb${i}" style="transition:width 1s cubic-bezier(0.16,1,0.3,1) ${1 + i*0.1}s"></div>
+        </div>
+      </div>`
+  })
+  requestAnimationFrame(() => {
+    stockData.forEach((item, i) => {
+      const pct = Math.min(100, (item.stock / item.min) * 100)
+      setTimeout(() => { const el = document.getElementById(`sb${i}`); if (el) el.style.width = pct + '%' }, 100)
+    })
+  })
+}
+
+/* ══════════════════════════════════════════════════
+   COUNT-UP ANIMATION
+══════════════════════════════════════════════════ */
+function countUp(el, target, suffix = '', duration = 1400, delay = 0) {
+  const isFloat = String(target).includes('.')
+  setTimeout(() => {
+    const start = performance.now()
+    function frame(now) {
+      const elapsed = now - start
+      const progress = Math.min(elapsed / duration, 1)
+      const ease = 1 - Math.pow(1 - progress, 3)
+      const val = target * ease
+      el.textContent = isFloat
+        ? val.toFixed(1) + suffix
+        : Math.floor(val).toLocaleString('es-HN') + suffix
+      if (progress < 1) requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }, delay)
+}
+
+/* ══════════════════════════════════════════════════
+   AREA CHART
+══════════════════════════════════════════════════ */
+function animateAreaChart() {
+  const startX = 38, bottomY = 215
+
+  const curr = [
+    { x:   38, y: 115 }, { x:   71, y: 144 }, { x:  104, y: 151 },
+    { x:  137, y: 155 }, { x:  170, y: 144 }, { x:  203, y: 158 },
+    { x:  236, y: 140 }, { x:  269, y: 148 }, { x:  302, y: 153 },
+    { x:  335, y: 121 }, { x:  368, y: 121 }, { x:  401, y:  91 },
+    { x:  434, y:  98 }, { x:  467, y: 133 }, { x:  500, y:  70 },
+    { x:  533, y: 102 }, { x:  566, y:  88 }, { x:  599, y: 123 },
+    { x:  632, y:  96 }, { x:  665, y:  75 }, { x:  698, y: 120 },
+    { x:  731, y:  72 }, { x:  764, y: 104 }, { x:  797, y:  68 },
+    { x:  830, y:  98 }, { x:  863, y:  79 }, { x:  896, y: 100 },
+    { x:  929, y:  59 }, { x:  962, y: 115 }, { x:  995, y:  71 },
+    { x: 1020, y:  80 },
+  ]
+
+  const prev = [
+    { x:   38, y: 165 }, { x:   71, y: 172 }, { x:  104, y: 172 },
+    { x:  137, y: 179 }, { x:  170, y: 165 }, { x:  203, y: 176 },
+    { x:  236, y: 172 }, { x:  269, y: 142 }, { x:  302, y: 175 },
+    { x:  335, y: 166 }, { x:  368, y: 173 }, { x:  401, y: 173 },
+    { x:  434, y: 148 }, { x:  467, y: 176 }, { x:  500, y: 153 },
+    { x:  533, y: 172 }, { x:  566, y: 167 }, { x:  599, y: 159 },
+    { x:  632, y: 149 }, { x:  665, y: 172 }, { x:  698, y: 145 },
+    { x:  731, y: 149 }, { x:  764, y: 163 }, { x:  797, y: 152 },
+    { x:  830, y: 159 }, { x:  863, y: 152 }, { x:  896, y: 165 },
+    { x:  929, y: 132 }, { x:  962, y: 161 }, { x:  995, y: 125 },
+    { x: 1020, y: 215 },
+  ]
+
+  function buildPath(pts) {
+    if (pts.length < 2) return ''
+    const t = 0.12
+    let d = `M ${pts[0].x} ${pts[0].y}`
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i-1, 0)]
+      const p1 = pts[i], p2 = pts[i+1]
+      const p3 = pts[Math.min(i+2, pts.length-1)]
+      const cp1x = p1.x + (p2.x - p0.x) * t
+      const cp1y = p1.y + (p2.y - p0.y) * t
+      const cp2x = p2.x - (p3.x - p1.x) * t
+      const cp2y = p2.y - (p3.y - p1.y) * t
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)} ${cp2x.toFixed(1)} ${cp2y.toFixed(1)} ${p2.x} ${p2.y}`
+    }
+    return d
+  }
+
+  const currLine = buildPath(curr)
+  const prevLine = buildPath(prev)
+  const lastCurr = curr[curr.length - 1]
+  const lastPrev = prev[prev.length - 1]
+
+  document.getElementById('areaCurr').setAttribute('d', currLine)
+  document.getElementById('areaCurrFill').setAttribute('d', currLine + ` L ${lastCurr.x} ${bottomY} L ${startX} ${bottomY} Z`)
+  document.getElementById('areaPrev').setAttribute('d', prevLine)
+  document.getElementById('areaPrevFill').setAttribute('d', prevLine + ` L ${lastPrev.x} ${bottomY} L ${startX} ${bottomY} Z`)
+
+  const rect = document.getElementById('areaClipRect')
+  if (!rect) return
+  setTimeout(() => {
+    rect.style.transition = 'width 1.6s cubic-bezier(0.16,1,0.3,1) 0.4s'
+    rect.setAttribute('width', '1040')
+  }, 50)
+}
+
+/* ══════════════════════════════════════════════════
+   WEEK BARS
+══════════════════════════════════════════════════ */
+const weekData = [
+  { label: 'Lun', value: 38400 },
+  { label: 'Mar', value: 45200 },
+  { label: 'Mié', value: 41800 },
+  { label: 'Jue', value: 52600 },
+  { label: 'Vie', value: 61300 },
+  { label: 'Sáb', value: 48900 },
+  { label: 'Dom', value: 22100 },
+]
+
+function buildWeekBars() {
+  const container = document.getElementById('weekBars')
+  const maxVal = Math.max(...weekData.map(d => d.value))
+  const fmt = v => 'L.' + (v >= 1000 ? (v/1000).toFixed(0) + 'k' : v)
+
+  weekData.forEach((d, i) => {
+    const pct = (d.value / maxVal) * 100
+    const isTop = d.value === maxVal
+    const color = isTop ? '#10B981' : `rgba(16,185,129,${0.35 + (pct/100)*0.5})`
+    container.innerHTML += `
+      <div class="week-bar-col">
+        <div class="week-bar-val" id="wbv${i}">0</div>
+        <div class="week-bar-track">
+          <div class="week-bar-fill" id="wb${i}" style="background:${color}"></div>
+        </div>
+        <div class="week-bar-label">${d.label}</div>
+      </div>`
+  })
+
+  requestAnimationFrame(() => {
+    weekData.forEach((d, i) => {
+      const pct = (d.value / maxVal) * 100
+      setTimeout(() => {
+        const bar = document.getElementById(`wb${i}`)
+        if (bar) bar.style.height = pct + '%'
+        const val = document.getElementById(`wbv${i}`)
+        if (val) countUp(val, d.value / 1000, 'k', 800, 0)
+      }, 900 + i * 60)
+    })
+  })
+}
+
+/* ══════════════════════════════════════════════════
+   MARGIN BAR
+══════════════════════════════════════════════════ */
+function animateMarginBar() {
+  setTimeout(() => {
+    const el = document.getElementById('marginFill')
+    if (el) el.style.width = '31.4%'
+  }, 800)
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.count-up').forEach((el, i) => {
+    const target = parseFloat(el.dataset.target)
+    const suffix = el.dataset.suffix || ''
+    countUp(el, target, suffix, 1500, 200 + i * 80)
+  })
+  buildDonut()
+  buildBars()
+  buildStock()
+  buildWeekBars()
+  animateAreaChart()
+  animateMarginBar()
+  if (window.lucide) lucide.createIcons()
+})
+</script>
+
+<script>
+/* ── Page switcher ─────────────────────────────────── */
+const NAV_PAGES = { 0: 'inicio', 1: 'ventas', 2: 'inventario', 4: 'finanzas' }
+let ventasBuilt = false, invBuilt = false, finBuilt = false
+
+document.querySelectorAll('.nav-item').forEach((item, idx) => {
+  item.addEventListener('click', () => {
+    const key = NAV_PAGES[idx]
+    if (!key) return
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+    item.classList.add('active')
+    const cur = document.querySelector('.page.active')
+    const next = document.getElementById('page-' + key)
+    if (!next || next === cur) return
+    if (cur) { cur.classList.add('exit'); cur.classList.remove('active'); setTimeout(() => cur.classList.remove('exit'), 360) }
+    next.classList.add('active')
+    if (key === 'ventas' && !ventasBuilt) {
+      ventasBuilt = true
+      buildVentasBarChart()
+      buildVentasDonut()
+      buildSalesTable()
+      next.querySelectorAll('.count-up-v').forEach(el => {
+        const t = parseFloat(el.dataset.target), isF = el.dataset.float === '1', sfx = el.dataset.suffix || ''
+        countUpV(el, t, 1200, isF, sfx, 300)
+      })
+      if (window.lucide) lucide.createIcons()
+    }
+    if (key === 'finanzas' && !finBuilt) {
+      finBuilt = true
+      buildFinDonut()
+      if (window.lucide) lucide.createIcons()
+    }
+    if (key === 'inventario' && !invBuilt) {
+      invBuilt = true
+      buildInvTable()
+      next.querySelectorAll('.count-up-inv').forEach(el => {
+        countUpV(el, parseFloat(el.dataset.target), 900, false, '', 200)
+      })
+      /* filter buttons — interactive clicks removed */
+      if (window.lucide) lucide.createIcons()
+    }
+  })
+})
+
+function countUpV(el, target, dur, isFloat, suffix, delay) {
+  setTimeout(() => {
+    const s = performance.now()
+    const tick = now => {
+      const p = Math.min((now - s) / dur, 1), e = 1 - Math.pow(1 - p, 3)
+      el.textContent = isFloat ? (target * e).toFixed(1) + suffix : Math.floor(target * e).toLocaleString('es-HN') + suffix
+      if (p < 1) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  }, delay)
+}
+
+function buildVentasBarChart() {
+  const svg = document.getElementById('salesBarSvg')
+  if (!svg) return
+  const W = 320, H = 140, padL = 18, padR = 4, padT = 18, padB = 14
+  const n = 150, vals = []
+  let base = 3000
+  for (let i = 0; i < n; i++) {
+    base = Math.max(500, Math.min(30000, base + (Math.random() - 0.42) * 800))
+    vals.push(Math.round(base + (i > 120 ? (i-120)*180 : 0) + Math.random()*1200))
+  }
+  const maxV = Math.max(...vals), cW = W - padL - padR, cH = H - padT - padB
+  const bW = Math.max(1, cW / n - 0.4)
+  const gridVals = [0,7500,15000,22500,30000]
+  const months = ['1/1','12/1','25/1','6/2','19/2','4/3','17/3','31/3','11/4','22/4','3/5','14/5','25/5','30/5']
+  const lDays  = [0,11,24,36,49,62,75,89,100,111,122,133,144,149]
+  let h = ''
+  gridVals.forEach(v => {
+    const y = padT + cH - (v/maxV)*cH
+    h += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="0.5"/>`
+    h += `<text x="${padL-2}" y="${(y+2).toFixed(1)}" text-anchor="end" font-size="4" fill="#94A3B8">${v===0?'0':(v/1000)+'k'}</text>`
+  })
+  lDays.forEach((di,i) => {
+    h += `<text x="${(padL+(di/(n-1))*cW).toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="3.8" fill="#94A3B8">${months[i]}</text>`
+  })
+  vals.forEach((v, i) => {
+    const x = padL+(i/(n-1))*cW - bW/2, bh = (v/maxV)*cH, by = padT+cH-bh
+    h += `<rect class="sbar" x="${x.toFixed(2)}" y="${H}" width="${bW.toFixed(2)}" height="0" rx="0.8" fill="#10B981" fill-opacity="${(0.3+(v/maxV)*0.7).toFixed(2)}" data-y="${by.toFixed(2)}" data-h="${bh.toFixed(2)}"/>`
+  })
+  svg.innerHTML = h
+  svg.querySelectorAll('.sbar').forEach((bar, i) => {
+    setTimeout(() => {
+      bar.setAttribute('y', bar.dataset.y); bar.setAttribute('height', bar.dataset.h)
+      bar.style.transition = 'y 0.4s cubic-bezier(0.16,1,0.3,1),height 0.4s cubic-bezier(0.16,1,0.3,1)'
+    }, 350 + i*2)
+  })
+}
+
+function buildVentasDonut() {
+  const data = [
+    { name:'Mercado C.', value:551800, color:'#10B981' },
+    { name:'Parque I.',  value:260100, color:'#93C5FD' },
+    { name:'Escuela N.', value:208400, color:'#F59E0B' },
+    { name:'Tienda D.',  value: 54200, color:'#C4B5FD' },
+  ]
+  const total = data.reduce((s,d) => s+d.value, 0)
+  const cx=110, cy=110, R=90, ri=58
+  const svgEl = document.getElementById('donutSvgV')
+  svgEl.innerHTML = ''
+  let cumA = -Math.PI/2
+  data.forEach((d, i) => {
+    const f=d.value/total, end=cumA+f*2*Math.PI
+    const x1=cx+R*Math.cos(cumA), y1=cy+R*Math.sin(cumA)
+    const x2=cx+R*Math.cos(end),  y2=cy+R*Math.sin(end)
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${f>0.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`)
+    path.setAttribute('fill', d.color)
+    path.setAttribute('opacity', '0')
+    path.style.transition = `opacity 0.4s ease ${0.5 + i * 0.08}s, transform 0.4s ease ${0.5 + i * 0.08}s`
+    path.style.transformOrigin = `${cx}px ${cy}px`
+    path.style.transform = 'scale(0.7)'
+    svgEl.appendChild(path)
+    setTimeout(() => { path.setAttribute('opacity','0.85'); path.style.transform = 'scale(1)' }, 50)
+    cumA = end
+  })
+  const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+  hole.setAttribute('cx', cx); hole.setAttribute('cy', cy); hole.setAttribute('r', ri); hole.setAttribute('fill', 'white')
+  svgEl.appendChild(hole)
+  document.getElementById('donutLegendV').innerHTML = data.map(d => {
+    const v = d.value>=1e6?(d.value/1e6).toFixed(1)+'M':(d.value/1000).toFixed(1)+'k'
+    return `<div class="donut-legend-item-v"><div class="donut-dot-v" style="background:${d.color}"></div><span class="donut-lname-v">${d.name}</span><span class="donut-lval-v">L. ${v}</span></div>`
+  }).join('')
+}
+
+function buildInvTable() {
+  const items = [
+    { name:'Corazones LuckyGomies', qty:270,  unit:'pcs', yellow:300,  red:100, status:'bajo'    },
+    { name:'Gelatina Roja',          qty:620,  unit:'g',   yellow:1500, red:600, status:'bajo'    },
+    { name:'Pulpa Tamarindo',        qty:95,   unit:'pcs', yellow:150,  red:60,  status:'bajo'    },
+    { name:'Gomitas Acidas',         qty:180,  unit:'pcs', yellow:200,  red:80,  status:'bajo'    },
+    { name:'Orugas Guandy',          qty:85,   unit:'pcs', yellow:300,  red:100, status:'critico' },
+    { name:'Dientitos',              qty:45,   unit:'pcs', yellow:300,  red:100, status:'critico' },
+    { name:'Paleta Chamoyada',       qty:52,   unit:'pcs', yellow:150,  red:60,  status:'critico' },
+    { name:'Gelatina Azul',          qty:410,  unit:'g',   yellow:1500, red:600, status:'critico' },
+    { name:'Gusanos Guandy',         qty:930,  unit:'pcs', yellow:300,  red:100, status:'optimo'  },
+    { name:'Gusanos LuckyGomies',    qty:420,  unit:'pcs', yellow:300,  red:100, status:'optimo'  },
+    { name:'Paleta Mango',           qty:510,  unit:'pcs', yellow:200,  red:80,  status:'optimo'  },
+    { name:'Chicle Fresa',           qty:780,  unit:'pcs', yellow:400,  red:150, status:'optimo'  },
+    { name:'Mazapán Cacahuate',      qty:55,   unit:'pcs', yellow:200,  red:80,  status:'critico' },
+    { name:'Pulpa Chamoy',           qty:310,  unit:'g',   yellow:500,  red:200, status:'bajo'    },
+    { name:'Tamarindo Enchilado',    qty:640,  unit:'pcs', yellow:300,  red:100, status:'optimo'  },
+    { name:'Obleas Cajeta',          qty:72,   unit:'pcs', yellow:250,  red:90,  status:'critico' },
+    { name:'Pepitorias',             qty:195,  unit:'pcs', yellow:350,  red:120, status:'bajo'    },
+    { name:'Alegrías Amaranto',      qty:860,  unit:'pcs', yellow:400,  red:150, status:'optimo'  },
+  ]
+
+  const pillLabel = { critico:'Crítico', bajo:'Bajo', optimo:'Óptimo' }
+  const barColor  = { critico:'var(--red)', bajo:'var(--amber)', optimo:'var(--primary)' }
+
+  const tbody = document.getElementById('invTableBody')
+  tbody.innerHTML = items.map((r, idx) => {
+    const pct = Math.min(100, Math.round((r.qty / r.yellow) * 100))
+    const bar = `<div class="inv-bar-wrap">
+      <div class="inv-bar-track"><div class="inv-bar-fill" id="invbar${idx}" style="width:0%;background:${barColor[r.status]};transition:width 0.8s cubic-bezier(0.16,1,0.3,1)"></div></div>
+      <span id="invbarlbl${idx}" style="font-size:5.5px;font-weight:600;color:${barColor[r.status]};min-width:22px;">0%</span>
+    </div>`
+    const pill = `<span class="status-pill ${r.status}">${pillLabel[r.status]}</span>`
+    return `<tr data-status="${r.status}" data-pct="${pct}">
+      <td class="bold">${r.name}</td>
+      <td>${r.qty}</td>
+      <td>${r.unit}</td>
+      <td>${r.yellow}</td>
+      <td>${r.red}</td>
+      <td>${bar}</td>
+      <td>${pill}</td>
+    </tr>`
+  }).join('')
+}
+
+function animateInvBars() {
+  const rows = document.querySelectorAll('#invTableBody tr')
+  /* reset all bars instantly (no transition) before animating */
+  rows.forEach((tr, idx) => {
+    const bar = document.getElementById('invbar' + idx)
+    if (bar) { bar.style.transition = 'none'; bar.style.width = '0%' }
+    const lbl = document.getElementById('invbarlbl' + idx)
+    if (lbl) lbl.textContent = '0%'
+  })
+  requestAnimationFrame(() => {
+    rows.forEach((tr, idx) => {
+      const pct = parseInt(tr.dataset.pct || '0', 10)
+      setTimeout(() => {
+        const bar = document.getElementById('invbar' + idx)
+        if (bar) { bar.style.transition = 'width 0.8s cubic-bezier(0.16,1,0.3,1)'; bar.style.width = pct + '%' }
+        const lbl = document.getElementById('invbarlbl' + idx)
+        if (lbl) countUpV(lbl, pct, 700, false, '%', 0)
+      }, 200 + idx * 40)
+    })
+  })
+}
+
+function buildFinDonut() {
+  const data = [
+    { name:'Salario',    value:28500, color:'#10B981' },
+    { name:'Renta',      value:15500, color:'#93C5FD' },
+    { name:'Servicios',  value:11000, color:'#F59E0B' },
+    { name:'Transporte', value:9000,  color:'#F87171' },
+    { name:'Marketing',  value:7900,  color:'#C4B5FD' },
+    { name:'Financiero', value:1200,  color:'#F472B6' },
+    { name:'Otro',       value:320,   color:'#34D399'  },
+  ]
+  const total = data.reduce((s,d) => s+d.value, 0)
+  const cx=110, cy=110, R=90, ri=56, gap=3
+  const svgEl = document.getElementById('finDonutSvg')
+  svgEl.innerHTML = ''
+  let cumA = -Math.PI/2
+  data.forEach((d, i) => {
+    const f=d.value/total, sweep=f*2*Math.PI - (gap*Math.PI/180)
+    const x1=cx+R*Math.cos(cumA), y1=cy+R*Math.sin(cumA)
+    const x2=cx+R*Math.cos(cumA+sweep), y2=cy+R*Math.sin(cumA+sweep)
+    const xi1=cx+ri*Math.cos(cumA+sweep), yi1=cy+ri*Math.sin(cumA+sweep)
+    const xi2=cx+ri*Math.cos(cumA), yi2=cy+ri*Math.sin(cumA)
+    const lg = sweep > Math.PI ? 1 : 0
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${lg} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} L ${xi1.toFixed(2)} ${yi1.toFixed(2)} A ${ri} ${ri} 0 ${lg} 0 ${xi2.toFixed(2)} ${yi2.toFixed(2)} Z`)
+    path.setAttribute('fill', d.color)
+    path.setAttribute('opacity', '0')
+    path.style.transformOrigin = `${cx}px ${cy}px`
+    path.style.transform = 'scale(0.7)'
+    svgEl.appendChild(path)
+    cumA += f*2*Math.PI
+  })
+  const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+  hole.setAttribute('cx', cx); hole.setAttribute('cy', cy); hole.setAttribute('r', ri); hole.setAttribute('fill', 'white')
+  svgEl.appendChild(hole)
+  const fmt = v => v>=1000 ? 'L. '+(v/1000).toFixed(1)+'K' : 'L. '+v
+  const legendEl = document.getElementById('finDonutLegend')
+  legendEl.innerHTML = ''
+  data.forEach((d, i) => {
+    const item = document.createElement('div')
+    item.className = 'fin-legend-item'
+    item.innerHTML = `<div class="fin-legend-dot" style="background:${d.color}"></div><span class="fin-legend-name">${d.name}</span><span class="fin-legend-val">${fmt(d.value)}</span>`
+    item.style.opacity = '0'
+    item.style.transform = 'translateX(6px)'
+    legendEl.appendChild(item)
+  })
+}
+
+function animateFinDonut() {
+  const svgEl = document.getElementById('finDonutSvg')
+  if (!svgEl) return
+  const paths = Array.from(svgEl.querySelectorAll('path'))
+  const legendItems = Array.from(document.querySelectorAll('#finDonutLegend .fin-legend-item'))
+  /* step 1: reset to invisible without transition */
+  paths.forEach(p => { p.style.transition = 'none'; p.setAttribute('opacity','0'); p.style.transform = 'scale(0.7)' })
+  legendItems.forEach(it => { it.style.transition = 'none'; it.style.opacity = '0'; it.style.transform = 'translateX(6px)' })
+  /* step 2: double rAF so browser paints the "off" frame first */
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    paths.forEach((p, i) => {
+      p.style.transition = `opacity 0.4s ease ${i * 0.07}s, transform 0.4s ease ${i * 0.07}s`
+      p.setAttribute('opacity','0.88'); p.style.transform = 'scale(1)'
+    })
+    legendItems.forEach((it, i) => {
+      it.style.transition = `opacity 0.35s ease ${0.05 + i * 0.06}s, transform 0.35s ease ${0.05 + i * 0.06}s`
+      it.style.opacity = '1'; it.style.transform = 'translateX(0)'
+    })
+  }))
+}
+
+function animateFinLineChart() {
+  /* viewBox 520×180, plot area x:36–516, y:12–152, bottom baseline:152 */
+  const W = 516, left = 36, bottom = 152
+  /* 6 monthly points — xs evenly spaced */
+  const xs = [36, 132, 228, 324, 420, 516]
+
+  /* ingresos: rising from ~150k to ~600k */
+  const ing = [
+    { x:36,  y:132 }, { x:132, y:112 }, { x:228, y:88 },
+    { x:324, y:62  }, { x:420, y:32  }, { x:516, y:12 }
+  ]
+  /* gastos: slight upward from ~80k to ~130k */
+  const gas = [
+    { x:36,  y:144 }, { x:132, y:140 }, { x:228, y:138 },
+    { x:324, y:134 }, { x:420, y:130 }, { x:516, y:126 }
+  ]
+  /* utilidad: gentle rise from ~60k to ~200k */
+  const util = [
+    { x:36,  y:148 }, { x:132, y:142 }, { x:228, y:132 },
+    { x:324, y:118 }, { x:420, y:98  }, { x:516, y:74  }
+  ]
+
+  function buildPath(pts) {
+    const t = 0.18
+    let d = `M ${pts[0].x} ${pts[0].y}`
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(i-1,0)], p1 = pts[i], p2 = pts[i+1], p3 = pts[Math.min(i+2,pts.length-1)]
+      const cp1x = p1.x + (p2.x - p0.x) * t, cp1y = p1.y + (p2.y - p0.y) * t
+      const cp2x = p2.x - (p3.x - p1.x) * t, cp2y = p2.y - (p3.y - p1.y) * t
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)} ${cp2x.toFixed(1)} ${cp2y.toFixed(1)} ${p2.x} ${p2.y}`
+    }
+    return d
+  }
+
+  const ingLine  = buildPath(ing),  ingLast  = ing[ing.length-1]
+  const gasLine  = buildPath(gas),  gasLast  = gas[gas.length-1]
+  const utilLine = buildPath(util), utilLast = util[util.length-1]
+
+  document.getElementById('finPathIng').setAttribute('d', ingLine)
+  document.getElementById('finPathIngFill').setAttribute('d', ingLine + ` L ${ingLast.x} ${bottom} L ${left} ${bottom} Z`)
+  document.getElementById('finPathGas').setAttribute('d', gasLine)
+  document.getElementById('finPathGasFill').setAttribute('d', gasLine + ` L ${gasLast.x} ${bottom} L ${left} ${bottom} Z`)
+  document.getElementById('finPathUtil').setAttribute('d', utilLine)
+  document.getElementById('finPathUtilFill').setAttribute('d', utilLine + ` L ${utilLast.x} ${bottom} L ${left} ${bottom} Z`)
+
+  const rect = document.getElementById('finClipRect')
+  if (!rect) return
+  /* reset before animating so repeat visits re-play */
+  rect.style.transition = 'none'
+  rect.setAttribute('width', '0')
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      rect.style.transition = 'width 1.6s cubic-bezier(0.16,1,0.3,1) 0.2s'
+      rect.setAttribute('width', '520')
+    })
+  })
+}
+
+function animateFinTable() {
+  const rows = document.querySelectorAll('.fin-table tbody tr')
+  rows.forEach((tr, i) => {
+    tr.style.transition = 'none'
+    tr.style.opacity = '0'
+    tr.style.transform = 'translateY(8px)'
+  })
+  requestAnimationFrame(() => {
+    rows.forEach((tr, i) => {
+      setTimeout(() => {
+        tr.style.transition = 'opacity 0.4s ease, transform 0.4s cubic-bezier(0.16,1,0.3,1)'
+        tr.style.opacity = '1'
+        tr.style.transform = 'translateY(0)'
+      }, 250 + i * 45)
+    })
+  })
+}
+
+function buildSalesTable() {
+  const rows = [
+    {date:'30/05/2026',product:'Gomitas LuckyGomies',pos:'Parque Infantil', qty:370,price:20,  income:7400,  cost:3385.5,profit:4014.5},
+    {date:'30/05/2026',product:'Chocolate Mini Mix', pos:'Mercado Central', qty:200,price:12,  income:2400,  cost:1020,  profit:1380},
+    {date:'29/05/2026',product:'Gomitas LuckyGomies',pos:'Mercado Central', qty:450,price:20,  income:9000,  cost:4117.5,profit:4882.5},
+    {date:'29/05/2026',product:'Chicles Frutales',   pos:'Escuela Norte',  qty:180,price:8,   income:1440,  cost:540,   profit:900},
+    {date:'28/05/2026',product:'Paletas Surtidas',   pos:'Tienda Downtown',qty:120,price:15,  income:1800,  cost:720,   profit:1080},
+    {date:'28/05/2026',product:'Chocolate Mini Mix', pos:'Parque Infantil', qty:310,price:12,  income:3720,  cost:1581,  profit:2139},
+    {date:'27/05/2026',product:'Gomitas LuckyGomies',pos:'Escuela Norte',  qty:290,price:20,  income:5800,  cost:2653.5,profit:3146.5},
+    {date:'27/05/2026',product:'Chicles Frutales',   pos:'Mercado Central', qty:240,price:8,   income:1920,  cost:720,   profit:1200},
+    {date:'26/05/2026',product:'Paletas Surtidas',   pos:'Escuela Norte',  qty:95, price:15,  income:1425,  cost:570,   profit:855},
+    {date:'26/05/2026',product:'Gomitas LuckyGomies',pos:'Tienda Downtown',qty:160,price:20,  income:3200,  cost:1464,  profit:1736},
+    {date:'25/05/2026',product:'Chocolate Mini Mix', pos:'Escuela Norte',  qty:275,price:12,  income:3300,  cost:1402.5,profit:1897.5},
+    {date:'25/05/2026',product:'Chicles Frutales',   pos:'Parque Infantil', qty:320,price:8,   income:2560,  cost:960,   profit:1600},
+  ]
+  const fmt = n => 'L. '+n.toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2})
+  document.getElementById('salesTableBody').innerHTML = rows.map(r =>
+    `<tr><td>${r.date}</td><td class="bold">${r.product}</td><td class="green">${r.pos}</td><td>${r.qty}</td><td>${fmt(r.price)}</td><td>${fmt(r.income)}</td><td>${fmt(r.cost)}</td><td class="profit">${fmt(r.profit)}</td></tr>`
+  ).join('')
+}
+</script>
+
+<script>
+(function() {
+  const BASE_W = 585, BASE_H = 488;
+  const frame = document.getElementById('scaleFrame');
+  if (!frame) return;
+
+  function applyScale() {
+    const scale = Math.min(
+      window.innerWidth  / BASE_W,
+      window.innerHeight / BASE_H
+    );
+    frame.style.transform = 'scale(' + scale + ')';
+  }
+
+  applyScale();
+  window.addEventListener('resize', applyScale);
+})();
+</script>
+
+<style>
+/* ─── AI Assistant styles ───────────────────────── */
+.ai-menu-card {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px;
+  padding: 8px 7px;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.ai-menu-card:hover, .ai-menu-card.active {
+  background: rgba(16,185,129,0.12);
+  border-color: rgba(16,185,129,0.35);
+}
+.ai-chip {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 99px;
+  color: rgba(255,255,255,0.75);
+  font-size: 5.5px;
+  font-weight: 600;
+  padding: 3px 7px;
+  font-family: 'Inter', sans-serif;
+}
+.ai-chip.active { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.4); color: #34D399; }
+
+.ai-msg-user {
+  align-self: flex-end;
+  background: var(--primary);
+  border-radius: 8px 8px 2px 8px;
+  padding: 5px 8px;
+  font-size: 6px;
+  color: white;
+  max-width: 85%;
+  line-height: 1.5;
+}
+.ai-msg-bot {
+  background: rgba(255,255,255,0.07);
+  border-radius: 8px 8px 8px 2px;
+  padding: 6px 8px;
+  font-size: 6px;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.6;
+  max-width: 95%;
+}
+.ai-typing {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 8px 8px 8px 2px;
+  width: fit-content;
+}
+.ai-typing span {
+  width: 4px; height: 4px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 50%;
+  animation: aiDot 1s infinite ease-in-out;
+}
+.ai-typing span:nth-child(2) { animation-delay: 0.18s; }
+.ai-typing span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes aiDot {
+  0%,60%,100% { transform:translateY(0); opacity:0.4; }
+  30% { transform:translateY(-3px); opacity:1; }
+}
+</style>
+
+<script>
+/* ── AI panel toggle ─────────────────────────────── */
+const aiBubble = document.getElementById('aiBubble')
+const aiPanel  = document.getElementById('aiPanel')
+const aiClose  = document.getElementById('aiClose')
+const aiMenuView = document.getElementById('aiMenuView')
+const aiChatView = document.getElementById('aiChatView')
+const aiMessages = document.getElementById('aiMessages')
+
+function openAiPanel() {
+  aiPanel.style.opacity = '1'
+  aiPanel.style.transform = 'scale(1) translateY(0)'
+  aiPanel.style.pointerEvents = 'all'
+}
+function closeAiPanel() {
+  aiPanel.style.opacity = '0'
+  aiPanel.style.transform = 'scale(0.85) translateY(10px)'
+  aiPanel.style.pointerEvents = 'none'
+}
+function showChatView() {
+  aiMenuView.style.display = 'none'
+  aiChatView.style.display = 'flex'
+  aiChatView.style.flexDirection = 'column'
+}
+function showMenuView() {
+  aiChatView.style.display = 'none'
+  aiMenuView.style.display = 'block'
+}
+
+/* interactive clicks removed — panel is controlled by demo sequence only */
+
+function addAiMessage(html, type, delay) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const div = document.createElement('div')
+      div.className = type === 'user' ? 'ai-msg-user' : 'ai-msg-bot'
+      div.innerHTML = html
+      div.style.opacity = '0'
+      div.style.transform = 'translateY(10px) scale(0.97)'
+      div.style.transition = 'none'
+      aiMessages.appendChild(div)
+      aiMessages.scrollTop = aiMessages.scrollHeight
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        div.style.transition = 'opacity 0.45s cubic-bezier(0.16,1,0.3,1), transform 0.45s cubic-bezier(0.16,1,0.3,1)'
+        div.style.opacity = '1'
+        div.style.transform = 'translateY(0) scale(1)'
+      }))
+      setTimeout(resolve, 460)
+    }, delay)
+  })
+}
+
+function showTyping(delay) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const dot = document.createElement('div')
+      dot.className = 'ai-typing'
+      dot.id = 'aiTypingDots'
+      dot.innerHTML = '<span></span><span></span><span></span>'
+      dot.style.opacity = '0'
+      dot.style.transform = 'translateY(6px)'
+      dot.style.transition = 'none'
+      aiMessages.appendChild(dot)
+      aiMessages.scrollTop = aiMessages.scrollHeight
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        dot.style.transition = 'opacity 0.35s ease, transform 0.35s cubic-bezier(0.16,1,0.3,1)'
+        dot.style.opacity = '1'
+        dot.style.transform = 'translateY(0)'
+      }))
+      resolve()
+    }, delay)
+  })
+}
+function removeTyping() {
+  const d = document.getElementById('aiTypingDots')
+  if (d) d.remove()
+}
+
+/* ── Animación de cards por página ──────────────── */
+function animatePageCards(pageEl) {
+  const targets = Array.from(pageEl.querySelectorAll(
+    '.kpi-card, ' +
+    '.main-chart-card, .donut-card, ' +
+    '.balance-card, .products-card, .stock-card, .week-row, ' +
+    '.chart-card-v, .table-row-v, ' +
+    '.inv-filter-row, .inv-table-wrap, ' +
+    '.fin-chart-card, .fin-table-wrap'
+  ))
+
+  /* Paso 1: quitar clases animate para que el CSS animation no compita,
+     luego apagar visualmente sin transición */
+  targets.forEach(el => {
+    el.classList.remove('animate')
+    el.style.transition = 'none'
+    el.style.animation = 'none'
+    el.style.opacity = '0'
+    el.style.transform = 'translateY(16px)'
+    el.style.filter = 'blur(5px)'
+  })
+
+  /* Paso 2: doble rAF garantiza que el browser pintó el estado "apagado"
+     antes de arrancar la transición de entrada */
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      targets.forEach((el, i) => {
+        setTimeout(() => {
+          el.style.transition =
+            'opacity 0.65s cubic-bezier(0.16,1,0.3,1), ' +
+            'transform 0.65s cubic-bezier(0.16,1,0.3,1), ' +
+            'filter 0.5s cubic-bezier(0.16,1,0.3,1)'
+          el.style.opacity = '1'
+          el.style.transform = 'translateY(0)'
+          el.style.filter = 'blur(0)'
+        }, i * 85)
+      })
+    })
+  })
+}
+
+/* ── Replay animations for each page (called on every visit) ── */
+function replayInicio() {
+  /* area chart */
+  const rect = document.getElementById('areaClipRect')
+  if (rect) {
+    rect.style.transition = 'none'; rect.setAttribute('width','0')
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      rect.style.transition = 'width 1.6s cubic-bezier(0.16,1,0.3,1) 0.3s'
+      rect.setAttribute('width','1040')
+    }))
+  }
+  /* donut inicio */
+  const segs = document.querySelectorAll('#donutSegments path')
+  segs.forEach((p, i) => {
+    p.style.transition = 'none'; p.setAttribute('opacity','0'); p.style.transform = 'scale(0.7)'
+    setTimeout(() => {
+      p.style.transition = `opacity 0.4s ease ${0.4+i*0.08}s, transform 0.4s ease ${0.4+i*0.08}s`
+      p.setAttribute('opacity','1'); p.style.transform = 'scale(1)'
+    }, 50)
+  })
+  /* bar chart */
+  document.querySelectorAll('#barGroup rect').forEach((r, i) => {
+    const fy = r.dataset.finalY, fh = r.dataset.finalH
+    if (!fy) return
+    r.style.transition = 'none'
+    r.setAttribute('y', 170); r.setAttribute('height', 0)
+    setTimeout(() => {
+      r.style.transition = `y 0.8s cubic-bezier(0.16,1,0.3,1) ${0.3+i*0.07}s, height 0.8s cubic-bezier(0.16,1,0.3,1) ${0.3+i*0.07}s`
+      r.setAttribute('y', fy); r.setAttribute('height', fh)
+    }, 50)
+  })
+  /* stock bars */
+  document.querySelectorAll('.stock-bar-fill').forEach((el, i) => {
+    const w = el.style.width || '0%'
+    el.style.transition = 'none'; el.style.width = '0%'
+    setTimeout(() => { el.style.transition = `width 1s cubic-bezier(0.16,1,0.3,1) ${0.3+i*0.1}s`; el.style.width = w }, 50)
+  })
+  /* margin bar */
+  const mb = document.getElementById('marginFill')
+  if (mb) { mb.style.transition = 'none'; mb.style.width = '0'; setTimeout(() => { mb.style.transition = 'width 1s var(--ease-out) 0.4s'; mb.style.width = '31.4%' }, 50) }
+  /* week bars */
+  document.querySelectorAll('.week-bar-fill').forEach((el, i) => {
+    const h = el.style.height || '0%'
+    el.style.transition = 'none'; el.style.height = '0%'
+    setTimeout(() => { el.style.transition = `height 0.7s cubic-bezier(0.16,1,0.3,1) ${0.3+i*0.06}s`; el.style.height = h }, 50)
+  })
+  /* KPI count-ups */
+  document.querySelectorAll('#page-inicio .count-up').forEach((el, i) => {
+    const target = parseFloat(el.dataset.target), suffix = el.dataset.suffix || ''
+    countUp(el, target, suffix, 1400, 300 + i * 80)
+  })
+}
+
+function replayVentas() {
+  /* sales bar chart */
+  document.querySelectorAll('#salesBarSvg .sbar').forEach((bar, i) => {
+    const fy = bar.dataset.y, fh = bar.dataset.h
+    bar.style.transition = 'none'; bar.setAttribute('y', 140); bar.setAttribute('height', 0)
+    setTimeout(() => {
+      bar.style.transition = `y 0.4s cubic-bezier(0.16,1,0.3,1), height 0.4s cubic-bezier(0.16,1,0.3,1)`
+      bar.setAttribute('y', fy); bar.setAttribute('height', fh)
+    }, 300 + i * 2)
+  })
+  /* ventas donut */
+  const svgV = document.getElementById('donutSvgV')
+  if (svgV) {
+    Array.from(svgV.querySelectorAll('path')).forEach((p, i) => {
+      p.style.transition = 'none'; p.setAttribute('opacity','0'); p.style.transform = 'scale(0.7)'
+      setTimeout(() => {
+        p.style.transition = `opacity 0.4s ease ${0.3+i*0.08}s, transform 0.4s ease ${0.3+i*0.08}s`
+        p.setAttribute('opacity','0.85'); p.style.transform = 'scale(1)'
+      }, 50)
+    })
+  }
+  /* KPI count-ups */
+  document.querySelectorAll('#page-ventas .count-up-v').forEach(el => {
+    const t = parseFloat(el.dataset.target), isF = el.dataset.float==='1', sfx = el.dataset.suffix||''
+    countUpV(el, t, 1200, isF, sfx, 300)
+  })
+}
+
+function replayInventario() {
+  animateInvBars()
+  document.querySelectorAll('#page-inventario .count-up-inv').forEach(el => {
+    countUpV(el, parseFloat(el.dataset.target), 900, false, '', 200)
+  })
+}
+
+function replayFinanzas() {
+  animateFinDonut()
+  animateFinLineChart()
+  animateFinTable()
+}
+
+/* ── Demo automática ─────────────────────────────── */
+function switchPage(key) {
+  const NAV = { inicio:0, ventas:1, inventario:2, finanzas:4 }
+  const idx = NAV[key]
+  const items = document.querySelectorAll('.nav-item')
+  items.forEach((n,i) => n.classList.toggle('active', i === idx))
+  if (items[idx]) {
+    items[idx].click()
+    requestAnimationFrame(() => {
+      const pageEl = document.getElementById('page-' + key)
+      if (pageEl) animatePageCards(pageEl)
+      /* replay data animations with a short offset so cards are visible first */
+      const delay = 200
+      if (key === 'inicio')      setTimeout(replayInicio,     delay)
+      if (key === 'ventas')      setTimeout(replayVentas,     delay)
+      if (key === 'inventario')  setTimeout(replayInventario, delay)
+      if (key === 'finanzas')    setTimeout(replayFinanzas,   delay)
+    })
+  }
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)) }
+
+/* ── Ciclo de navegación (se repite infinitamente) ── */
+async function navCycle() {
+  while (true) {
+    await wait(2800); switchPage('ventas')
+    await wait(2800); switchPage('inventario')
+    await wait(2800); switchPage('finanzas')
+    await wait(2800); switchPage('inicio')
+    await wait(2400)
+  }
+}
+
+async function runDemo() {
+  /* Primera vez: animar Inicio */
+  animatePageCards(document.getElementById('page-inicio'))
+  setTimeout(replayInicio, 200)
+
+  /* ── Botón AI aparece durante el primer ciclo de navegación ── */
+  setTimeout(() => {
+    aiBubble.style.transition = 'opacity 0.5s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1)'
+    aiBubble.style.opacity = '1'
+    aiBubble.style.transform = 'scale(1)'
+  }, 1600)
+
+  /* ── Primera navegación ── */
+  await wait(2800); switchPage('ventas')
+  await wait(2800); switchPage('inventario')
+  await wait(2800); switchPage('finanzas')
+  await wait(2800); switchPage('inicio')
+
+  /* ── Abrir panel AI ── */
+  await wait(1400)
+  openAiPanel()
+
+  /* ── Highlight + click en "Impulsar Ventas" ── */
+  await wait(1600)
+  const optVentas = document.getElementById('aiOptVentas')
+  optVentas.style.transition = 'background 0.3s ease, border-color 0.3s ease'
+  optVentas.style.background = 'rgba(16,185,129,0.2)'
+  optVentas.style.borderColor = 'rgba(16,185,129,0.45)'
+  await wait(600)
+  showChatView()
+
+  /* ── Pausa antes de escribir ── */
+  await wait(1200)
+  const inp = document.getElementById('aiTypingText')
+  const msg = '¿Cuál es mi producto más rentable?'
+  inp.style.color = 'rgba(255,255,255,0.8)'
+  inp.style.fontStyle = 'normal'
+  for (let i = 0; i <= msg.length; i++) {
+    inp.textContent = msg.slice(0, i) + (i < msg.length ? '│' : '')
+    await wait(48)
+  }
+  inp.textContent = ''
+  inp.style.color = 'rgba(255,255,255,0.35)'
+  inp.style.fontStyle = 'italic'
+  inp.textContent = 'Pregunta sobre Impulsar Ventas...'
+
+  /* ── Mensaje del usuario ── */
+  await addAiMessage(msg, 'user', 200)
+
+  /* ── Typing indicator ── */
+  await showTyping(600)
+
+  /* ── Respuesta IA ── */
+  await wait(2000)
+  removeTyping()
+  await addAiMessage(
+    '📊 <strong style="color:white;">Gomitas LuckyGomies</strong> es tu producto más rentable.<br>' +
+    'Ingreso total: <strong style="color:#34D399;">L. 25,200</strong> · Margen: <strong style="color:#34D399;">54.2%</strong><br>' +
+    'Representa el <strong style="color:white;">38%</strong> de tu utilidad bruta este mes.',
+    'bot', 0
+  )
+
+  /* ── Cerrar AI panel y limpiar mensajes para el próximo ciclo ── */
+  await wait(1400)
+  closeAiPanel()
+
+  await wait(400)
+  /* Resetear chat para el próximo ciclo */
+  aiMessages.innerHTML = `
+    <div style="background:rgba(255,255,255,0.07);border-radius:8px 8px 8px 2px;padding:7px 8px;">
+      <div style="font-size:6.5px;color:rgba(255,255,255,0.85);line-height:1.6;">¡Buenas tardes! <strong style="color:white;">Sebastian</strong>, soy <strong style="color:white;">Dani</strong>. Analizo tus oportunidades de crecimiento. Usa los botones de abajo para ver tendencias.</div>
+    </div>`
+  showMenuView()
+  optVentas.style.background = ''
+  optVentas.style.borderColor = ''
+
+  /* ── Loop infinito de navegación ── */
+  navCycle()
+}
+
+document.addEventListener('DOMContentLoaded', runDemo)
+</script>
+</body>
+</html>
